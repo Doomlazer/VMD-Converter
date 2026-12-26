@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCI VMD Video Converter v2.32</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1219;--panel:#151d28;--panel2:#101721;--line:#2b394a;--text:#edf3fa;--muted:#9aabbd;--accent:#83bfff;--good:#75d6a3;--warn:#f0c66d;--bad:#ff8585;--radius:13px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:25px clamp(16px,4vw,44px);border-bottom:1px solid var(--line);background:linear-gradient(115deg,#192638,#111923)}header .head{max-width:1100px;margin:auto}.head-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.language-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.language-tools label{font-size:11px;color:var(--muted);font-weight:650}.language-tools select{max-width:190px;background:#0e151f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.language-tools button{padding:7px 10px;font-size:12px}@media(max-width:600px){.language-tools{width:100%}.language-tools select{flex:1}}h1{font-size:23px;margin:0 0 4px;letter-spacing:-.02em}header p{margin:0;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:22px clamp(14px,3vw,30px) 60px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 5px 20px #00000012}
+h2{font-size:16px;margin:0 0 13px}.section-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin-bottom:5px}.muted,small{color:var(--muted)}
+.drop{border:1px dashed #5c7795;background:var(--panel2);border-radius:11px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px;transition:.15s}.drop.drag{border-color:var(--accent);background:#1b2a3d}.drop .drop-prompt{display:block}.drop .filebtn{display:inline-flex;align-items:center;justify-content:center;margin-top:3px;min-width:140px;min-height:40px;white-space:nowrap}.drop .drop-or{display:block;color:var(--muted);margin-bottom:1px}
+button,.filebtn{border:1px solid #49688a;background:#203a57;color:#eaf4ff;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}button:hover,.filebtn:hover{background:#2b4b70}button:disabled{opacity:.45;cursor:not-allowed}input[type=file]{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.field label{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:5px}.field input,.field select{width:100%;background:#0e151f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;min-height:41px}.field input:disabled{opacity:.75}.hint{font-size:11px;color:var(--muted);margin-top:5px}
+#preview{display:block;max-width:100%;max-height:420px;width:auto;height:auto;image-rendering:pixelated;background:#000;margin:12px auto 0}
+#video{display:none;width:100%;max-height:420px;background:#000;border-radius:9px;margin-top:12px}
+#video.preview-active{display:block}
+.video-wrap{position:relative;max-width:100%;width:max-content;margin:12px auto 0;background:#000}.video-wrap #video{margin:0}.video-wrap #subtitlePreviewVideo{margin:0}.subtitle-overlay{position:absolute;left:4%;right:4%;pointer-events:none;text-align:center;white-space:pre-line;font-weight:700;line-height:1.15;color:#fff;text-shadow:-1px -1px 2px #000,1px -1px 2px #000,-1px 1px 2px #000,1px 1px 2px #000,0 2px 4px #000;display:none;padding:0 2%;overflow-wrap:anywhere}.subtitle-overlay.pos-bottom{bottom:7%}.subtitle-overlay.pos-middle{top:42%;transform:translateY(-50%)}.subtitle-overlay.pos-top{top:7%}.subtitle-overlay.draggable{pointer-events:auto;cursor:move;touch-action:none;user-select:none;text-align:center;left:auto;right:auto;max-width:92%;padding:0 1%}
+.preview-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.preview-toolbar input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.preview-frame{background:#0d141e;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.palette-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;max-width:640px}
+.palette-swatch{aspect-ratio:1;border:1px solid #ffffff22;min-width:0}
+.header-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.header-item{background:#0e151f;border:1px solid var(--line);border-radius:7px;padding:8px}
+.header-item small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.header-item strong{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:520px){.header-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.status{padding:11px 13px;border-radius:8px;background:#192a24;border:1px solid #315b46;color:var(--good);margin-top:12px;white-space:pre-wrap}.warn{background:#302819;border-color:#66502a;color:var(--warn)}.bad{background:#301e22;border-color:#66343d;color:var(--bad)}
+progress{width:100%;height:11px;accent-color:var(--accent);margin-top:12px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.kpi{background:#101721;border:1px solid #2b3645;border-radius:9px;padding:11px}.kpi .v{font-size:18px;font-weight:650}.kpi .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #2a3442;font-size:12px}th{color:#b9c8d9}.hidden{display:none!important}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.primary{background:#28527b;border-color:#477eaf;font-weight:650;padding:11px 18px}.primary:hover{background:#32638f}.subtle{background:#151f2b;border-color:var(--line)}
+details.advanced{border:1px solid var(--line);border-radius:10px;background:#111923;margin-top:14px}details.advanced>summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:650;display:flex;align-items:center;justify-content:space-between}details.advanced>summary::-webkit-details-marker{display:none}details.advanced>summary:after{content:'＋';color:var(--muted);font-size:17px}details.advanced[open]>summary:after{content:'−'}details.advanced>.details-body{padding:0 15px 15px;border-top:1px solid var(--line)}
+.tool-panel{margin-top:12px}.tool-panel>summary{font-weight:600}.tool-panel p{margin:8px 0 12px}.source-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.source-line .muted{font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid,.grid.two{grid-template-columns:1fr}.panel{padding:14px}.source-line{align-items:flex-start;flex-direction:column}}
+
+/* Subtitle Studio usability refresh */
+#subtitleStudio .details-body{padding:16px!important}
+#subtitleStudio .studio-intro{max-width:760px;margin:0 0 14px;color:var(--muted)}
+#subtitleStudio .target-loader{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border:1px dashed #6484a5;border-radius:12px;background:#101a27}
+#subtitleStudio .target-loader strong{display:block;font-size:15px}
+#subtitleStudio .target-loader .muted{font-size:12px}
+/* Keep the studio header comfortably inset; the sticky bar must not hug the panel edge. */
+#subtitleStudio .studio-topbar{padding:10px 14px;margin:0 0 14px;border-radius:9px;background:#111923}
+#subtitleStudio .target-loader.loaded{padding:7px 10px;border:1px solid #2b394a;background:#0f1721;border-radius:9px;gap:10px}
+#subtitleStudio .target-loader.loaded strong{display:none}
+#subtitleStudio .target-loader.loaded .muted{font-size:11px}
+#subtitleStudio .target-loader.loaded .filebtn{padding:6px 10px;font-size:12px;font-weight:500;background:#151f2b;border-color:#34465b;color:#c6d8eb}
+#subtitleStudio .target-loader.loaded .filebtn:hover{background:#203247}
+#subtitleStudio .studio-workspace{margin-top:16px}
+#subtitleStudio .studio-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.85fr);gap:16px;align-items:start}
+#subtitleStudio .studio-card{background:#101923;border:1px solid var(--line);border-radius:11px;padding:14px;min-width:0}
+#subtitleStudio .studio-card h3{font-size:14px;margin:0 0 10px}
+#subtitleStudio .preview-frame{margin:0}
+#subtitleStudio .video-wrap{width:100%!important;max-width:none!important;margin:10px auto 0!important}
+#subtitleStudio #subtitlePreviewVideo{max-height:480px!important}
+#subtitleStudio .studio-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#subtitleStudio .studio-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#subtitleStudio .studio-fields .field{min-width:0}
+#subtitleStudio .studio-fields .field input:not([type=checkbox]):not([type=color]),#subtitleStudio .studio-fields .field select{width:100%}
+#subtitleStudio input[type=color]{appearance:none;-webkit-appearance:none;width:42px!important;min-width:42px;height:34px!important;min-height:34px;padding:3px!important;border:1px solid #526276;border-radius:7px;background:#0b1119;cursor:pointer;vertical-align:middle}
+#subtitleStudio input[type=color]::-webkit-color-swatch-wrapper{padding:1px}
+#subtitleStudio input[type=color]::-webkit-color-swatch{border:0;border-radius:4px}
+#subtitleStudio .color-control{display:flex;align-items:center;gap:8px;min-height:38px}
+#subtitleStudio .color-control label{margin:0}
+#subtitleStudio .inline-number{width:76px!important;min-width:64px!important}
+#subtitleStudio .studio-fields .field .wrap-width-input{width:88px!important;min-width:88px!important}
+#subtitleStudio .wrap-width-row{display:flex;align-items:center;gap:8px}
+#subtitleStudio .wrap-width-row .hint{margin:0}
+#subtitleStudio .effect-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #263547}
+#subtitleStudio .effect-setting:last-child{border-bottom:0}
+#subtitleStudio .effect-switch{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;color:var(--text)!important;font-size:13px!important;white-space:nowrap;cursor:pointer}
+#subtitleStudio .mini-toggle{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;position:relative;width:31px!important;min-width:31px!important;height:18px!important;min-height:18px!important;margin:0!important;padding:0!important;border:1px solid #596a7e!important;border-radius:20px!important;background:#273444!important;cursor:pointer;transition:background .15s,border-color .15s}
+#subtitleStudio .mini-toggle:before{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#aab8c8;transition:transform .15s,background .15s}
+#subtitleStudio .mini-toggle:checked{background:#356b9c!important;border-color:#6da9df!important}
+#subtitleStudio .mini-toggle:checked:before{transform:translateX(13px);background:#fff}
+#subtitleStudio .effect-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#subtitleStudio .effect-controls>label:not(.effect-switch){margin:0;color:var(--muted);font-size:11px;font-weight:600}
+#subtitleStudio .effect-controls .inline-number{width:68px!important;min-width:58px!important;min-height:34px!important;padding:6px 8px!important;background:#0e151f;color:var(--text);border:1px solid var(--line);border-radius:7px;font:inherit}
+#subtitleStudio .appearance-group{margin-top:12px}
+#subtitleStudio .appearance-group summary{padding:11px 12px;font-size:13px}
+#subtitleStudio .appearance-group .details-body{padding:12px!important}
+#subtitleStudio #srtText{min-height:150px}
+#subtitleStudio .burn-note{font-size:11px;color:var(--muted);margin-top:8px}
+
+/* Focused Subtitle Studio workspace */
+#sourcePanel.target-vmd-loaded .video-wrap,
+#sourcePanel.target-vmd-loaded #sourcePreviewNote{display:none!important}
+body.studio-mode>main>#extractorPanel,
+body.studio-mode>main>#sourcePanel,
+body.studio-mode>main>section.panel,
+body.studio-mode>main>details:not(#subtitleStudio){display:none!important}
+body.studio-mode #subtitleStudio{display:block!important;margin:0!important}
+body.studio-mode #subtitleStudio>summary{display:none}
+body.studio-mode #subtitleStudio>.details-body{padding:18px!important}
+#subtitleStudio .studio-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;padding:9px 0 12px;margin:-6px 0 12px;background:#111923;border-bottom:1px solid var(--line)}
+#subtitleStudio .studio-topbar strong{font-size:14px}
+#subtitleStudio .studio-footer{position:static;margin-top:14px;padding:10px 0 0;border-top:1px solid var(--line);background:transparent}
+#subtitleStudio .studio-footer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#subtitleStudio #studioConvert{padding:7px 12px;font-size:13px;font-weight:600}
+#subtitleStudio .studio-status-host{margin-top:12px}
+#subtitleStudio .studio-status-host progress{width:100%}
+#subtitleStudio .studio-status-host #result{margin-top:12px}
+@media(max-width:600px){#subtitleStudio>.details-body{padding:12px!important}}
+
+@media(max-width:760px){#subtitleStudio .studio-layout{grid-template-columns:1fr}#subtitleStudio .studio-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){#subtitleStudio .studio-fields{grid-template-columns:1fr}}
+/* Final header spacing override (after sticky-header rules). */
+#subtitleStudio .studio-topbar{padding:10px 14px!important;margin:0 0 14px!important;border-radius:9px;border-bottom:1px solid var(--line)}
+
+</style></head>
+<body>
+<header><div class="head"><div class="head-top"><div><h1>SCI VMD Video Converter <small>v2.32</small></h1><p>Standalone browser-based VMD writer · Mono SCI32 profile and experimental ScummVM stereo profile</p></div><div class="language-tools"><label for="languageSelect">Language</label><select id="languageSelect" aria-label="Interface language"><option value="en">English</option></select><button type="button" class="subtle" id="importLocaleButton">Add language…</button><input id="localeFile" type="file" accept=".json,application/json" hidden><button type="button" class="subtle" id="localeTemplateButton" title="Download a JSON translation template">Locale template</button></div></div></div></header>
+<main>
+<details class="advanced tool-panel" id="extractorPanel" open><summary>Extract MP4 · Open an existing VMD</summary><div class="details-body"><p class="muted">Load an existing VMD, preview and inspect its contents, then export it as MP4.</p><div class="row"><label class="filebtn" for="vmdInput">Select VMD</label><input id="vmdInput" type="file" accept=".vmd,application/octet-stream"><span id="vmdInfo" class="muted">No VMD loaded.</span></div><div class="row" style="margin-top:10px"><button id="extractLoaded" disabled>Extract MP4</button><span id="extractStatus" class="muted">Ready.</span></div>
+<div id="vmdInspect" class="hidden">
+ <div class="preview-frame">
+  <div class="row between"><strong>VMD preview</strong><span id="vmdFrameLabel" class="muted">Frame 0 / 0</span></div>
+  <canvas id="vmdPreview" style="display:block;max-width:100%;max-height:420px;width:auto;height:auto;image-rendering:pixelated;background:#000;margin:10px auto"></canvas>
+  <div class="preview-toolbar"><button class="subtle" id="vmdPlay" disabled>Play</button><button class="subtle" id="vmdStepBack" disabled>−1 frame</button><button class="subtle" id="vmdStepForward" disabled>+1 frame</button><input id="vmdSeek" type="range" min="0" max="0" value="0" disabled><span id="vmdTime" class="muted">0.00 s</span></div>
+ </div>
+ <details class="advanced" style="margin-top:12px"><summary>VMD header and stream information</summary><div class="details-body"><div id="vmdHeaderInfo" class="header-grid"></div></div></details>
+ <details class="advanced" style="margin-top:10px"><summary>256-color palette</summary><div class="details-body"><p class="hint">Palette colors are shown as 16 × 16 indexed swatches. VMD values are preserved internally as VGA 6-bit; SCI32 .PAL export expands them to 8-bit RGB as required by HunkPalette.</p><div id="vmdPalette" class="palette-grid"></div><div class="actions" style="margin-top:12px"><button class="subtle" id="exportLoadedPal">Export SCI32 .PAL</button><button class="subtle" id="exportLoadedJson">Export JSON</button><button class="subtle" id="exportLoadedPng">Export PNG sheet</button></div></div></details>
+</div><progress id="extractProgress" max="100" value="0"></progress><div id="extractMessage" class="status hidden"></div></div></details>
+<section class="panel" id="sourcePanel">
+ <div class="section-kicker">Step 1 · Create VMD from MP4</div><h2>Choose your MP4 or source video</h2>
+ <p class="muted" style="margin:-5px 0 13px">Convert an MP4 (or another browser-supported video) into a new SCI32 VMD. This is the creation workflow. To go in the opposite direction—open an existing VMD and export it as MP4—use <strong>Extract MP4 · Open an existing VMD</strong> above.</p>
+ <div class="drop" id="drop"><div class="drop-prompt"><strong>Drop a video file here</strong><span class="drop-or">or</span><label class="filebtn" for="source">Browse for video</label></div><input id="source" type="file" accept="video/*"></div>
+ <div id="sourceInfo" class="muted" style="margin-top:10px">No source video loaded.</div>
+ <div class="video-wrap"><video id="video" playsinline controls preload="metadata"></video><div id="subtitleOverlay" class="subtitle-overlay pos-bottom"></div></div>
+ <div id="sourcePreviewNote" class="hint">Load an MP4 or other browser-supported video to preview and play it here.</div>
+</section>
+<section class="panel">
+ <h2>Output settings</h2>
+ <div class="grid two">
+  <div class="field"><label for="audioChannels">Output profile</label><select id="audioChannels"><option value="mono" selected>Mono · 10 FPS · SCI32</option><option value="stereo">Stereo · 12 FPS · ScummVM experimental</option></select><div class="hint">Frame rate is set automatically by the selected profile.</div></div>
+  <div class="field"><label for="audioMode">Audio source</label><select id="audioMode"><option value="embedded" selected>Use audio from source video</option><option value="separate">Use a separate audio file</option><option value="none">No audio</option></select><div class="hint">AAC in supported MP4 files uses direct extraction; other formats may use playback capture.</div></div>
+  <div class="field"><label for="encoding">Video encoding</label><select id="encoding"><option value="3" selected>Method 3 · RLE full frames</option><option value="1">Method 1 · Delta / sparse frames</option><option value="2">Method 2 · Uncompressed full frames</option></select></div>
+  <div class="field"><label for="fit">Resize behavior</label><select id="fit"><option value="contain">Fit · preserve image, add black bars</option><option value="cover">Fill · crop edges</option><option value="stretch">Stretch · fill dimensions</option></select></div>
+  <div class="field"><label for="width">Output width</label><input id="width" type="number" min="16" max="640" step="1" value="320"></div>
+  <div class="field"><label for="height">Output height</label><input id="height" type="number" min="16" max="480" step="1" value="200"></div>
+  <div class="field"><label for="fps">Frame rate</label><input id="fps" type="text" value="10 FPS (fixed)" disabled></div>
+  <div class="field hidden" id="audioFileField"><label for="audioFile">Separate audio file</label><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac"><label class="filebtn" for="audioFile">Choose audio file</label><div id="audioFileName" class="hint">No separate audio selected.</div></div>
+ </div>
+ <div id="audioInfo" class="hint" style="margin-top:12px">MP4 files with AAC audio can be decoded directly for faster extraction. Other formats use playback capture.</div>
+ <details class="advanced" id="advancedSettings">
+  <summary>Advanced settings <span class="muted" style="font-size:11px;font-weight:400;margin-left:8px">Palette source, quality and frame limits</span></summary>
+  <div class="details-body">
+   <div class="grid two" style="margin-top:14px">
+    <div class="field"><label for="paletteSamples">Palette sampling quality</label><select id="paletteSamples"><option value="balanced">Balanced · recommended</option><option value="high">High detail · slower</option><option value="fast">Fast · lower sampling</option></select><div class="hint">Samples approximately 450, 900, or 180 source pixels per frame respectively; capped at 250,000 samples per conversion. This changes palette construction, not the video encoder.</div></div>
+    <div class="field"><label for="maxFrames">Maximum output frames</label><input id="maxFrames" type="number" min="1" max="5000" value="1800"><div class="hint">Limits output duration. The default allows up to 3 minutes at 10 FPS or 2.5 minutes at 12 FPS.</div></div>
+    <div class="field"><label for="paletteSource">Conversion palette</label><select id="paletteSource"><option value="auto" selected>Generate automatically (default)</option><option value="loaded">Use palette from loaded VMD</option><option value="imported">Use imported palette</option></select><div class="hint">A fixed palette keeps the original 256 VGA colors. Video pixels are mapped to the nearest available color; colors absent from the palette cannot be reproduced exactly.</div></div>
+    <div class="field"><label for="paletteFile">Import palette (.PAL or .JSON)</label><input id="paletteFile" type="file" accept=".pal,.json,application/json,application/octet-stream"><label class="filebtn" for="paletteFile">Choose palette file</label><div id="paletteFileName" class="hint">No imported palette loaded. .PAL uses the SCI32 HunkPalette resource format (1063 bytes, 8-bit RGB); legacy 768-byte VGA6 files are also accepted.</div></div>
+   </div>
+   <div class="status warn" style="margin-top:14px">The converter writes 8-bit indexed video with a 256-color palette. Mono output uses the SCI32 22,050 Hz / 2,205-byte audio timing. Stereo output is experimental and intended for ScummVM testing. Large dimensions or long clips can exceed the 96 MB safety limit.</div>
+  </div>
+ </details>
+</section>
+<details class="advanced tool-panel" id="subtitleStudio" style="margin-bottom:14px;border-color:#49688a;background:linear-gradient(120deg,#152337,#111923)">
+ <summary><span>Subtitle Studio <span class="muted" style="font-size:11px;font-weight:400;margin-left:8px">SRT import · live preview · burn-in / sidecar</span></span></summary>
+ <div class="details-body">
+  <div class="studio-topbar"><strong>Subtitle Studio</strong><button class="subtle" id="studioBackTop" type="button">← Back to main interface</button></div>
+  <p class="studio-intro">Load the VMD you want to subtitle. The preview and final burn-in will use that VMD's decoded frames. Choose captions, adjust their appearance, and drag each caption into place.</p>
+  <div class="target-loader" id="subtitleTargetLoader">
+   <div style="flex:1;min-width:210px"><strong>1. Select the target VMD</strong><span id="subtitleTargetInfo" class="muted">No VMD selected. Load a VMD to open the subtitle editor.</span></div>
+   <label class="filebtn primary" for="subtitleTargetVmd">Choose VMD…</label><input id="subtitleTargetVmd" type="file" accept=".vmd,application/octet-stream">
+  </div>
+  <div id="subtitleWorkspace" class="studio-workspace hidden">
+   <div class="studio-layout">
+    <div class="studio-card">
+     <div class="row between"><h3>2. Preview and position captions</h3><span id="subtitlePreviewTime" class="muted">0.000 s</span></div>
+     <div class="video-wrap"><video id="subtitlePreviewVideo" playsinline controls preload="metadata" style="display:block;width:100%;max-height:480px;background:#000;border-radius:7px"></video><div id="subtitleStudioOverlay" class="subtitle-overlay pos-bottom"></div></div>
+     <div class="hint" style="margin-top:8px">Play or seek to a caption, then drag it directly in the picture to set its position.</div>
+     <div class="studio-actions"><label class="filebtn" for="srtFile">Import SRT</label><input id="srtFile" type="file" accept=".srt,text/plain"><button class="subtle" id="addCaption" type="button">＋ Add caption at playhead</button><button class="subtle" id="nextSubtitleCue" type="button">Next subtitle cue →</button><button class="subtle" id="exportSrt" type="button">Export SRT</button></div>
+     <div class="field" style="margin-top:14px"><label for="srtText">Caption text and timing (standard SRT)</label><textarea id="srtText" rows="8" spellcheck="false" placeholder="1&#10;00:00:01,000 --> 00:00:03,500&#10;Your translated caption here" style="width:100%;background:#0e151f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace;resize:vertical"></textarea><div class="hint">Edit caption text and timestamps here. Visual styling and custom positions are burn-in only.</div><span id="srtInfo" class="muted">No subtitles loaded.</span></div>
+    </div>
+    <div class="studio-card">
+     <h3>3. Subtitle appearance</h3>
+     <div class="studio-fields">
+      <div class="field"><label for="subtitleFont">Font</label><select id="subtitleFont"><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Georgia, serif">Georgia</option><option value="'Courier New', monospace">Courier New</option><option value="system-ui, sans-serif">System UI</option></select><input id="subtitleFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><label class="filebtn" for="subtitleFontFile" style="display:inline-flex;margin-top:7px">Upload font…</label><div id="subtitleFontInfo" class="hint">Optional custom font.</div></div>
+      <div class="field"><label for="subtitleSize">Font size (px at 200px video height)</label><input id="subtitleSize" type="number" min="6" max="96" step="1" value="22"></div>
+      <div class="field"><label>Text color</label><div class="color-control"><input id="subtitleColor" type="color" value="#ffffff"><span class="hint">Caption fill</span></div></div>
+      <div class="field"><label for="subtitleWrapWidth">Subtitle wrap width</label><div class="wrap-width-row"><input class="wrap-width-input" id="subtitleWrapWidth" type="number" min="20" max="100" step="1" value="88"><span class="hint">% of video width</span></div><div class="hint">Long captions wrap within this width. New captions start bottom-center; drag each one to reposition it.</div></div>
+     </div>
+     <details class="advanced appearance-group"><summary>Outline and drop shadow</summary><div class="details-body">
+      <div class="effect-setting">
+       <label class="effect-switch" for="subtitleOutlineEnabled"><input class="mini-toggle" id="subtitleOutlineEnabled" type="checkbox" checked><span>Outline</span></label>
+       <div class="effect-controls"><div class="color-control"><input id="subtitleOutlineColor" type="color" value="#000000" aria-label="Outline color"><span class="hint">Color</span></div><label for="subtitleOutlineWidth">Thickness</label><input class="inline-number" id="subtitleOutlineWidth" type="number" min="0" max="12" step="0.5" value="2"></div>
+      </div>
+      <div class="effect-setting">
+       <label class="effect-switch" for="subtitleShadowEnabled"><input class="mini-toggle" id="subtitleShadowEnabled" type="checkbox"><span>Drop shadow</span></label>
+       <div class="effect-controls"><div class="color-control"><input id="subtitleShadowColor" type="color" value="#000000" aria-label="Shadow color"></div><label for="subtitleShadowBlur">Blur</label><input class="inline-number" id="subtitleShadowBlur" type="number" min="0" max="20" value="3"><label for="subtitleShadowAngle">Angle</label><input class="inline-number" id="subtitleShadowAngle" type="number" min="0" max="359" step="1" value="56"><label for="subtitleShadowDistance">Distance</label><input class="inline-number" id="subtitleShadowDistance" type="number" min="0" max="20" step="0.5" value="3.6"></div>
+      </div>
+     </div></details>
+     <details class="advanced appearance-group"><summary>Palette and color matching</summary><div class="details-body">
+      <div class="row" style="gap:9px;flex-wrap:wrap"><label class="filebtn" for="paletteFile">Import palette (.PAL / .JSON)</label><select id="subtitlePaletteSource" aria-label="Subtitle palette"><option value="loaded">Target VMD palette</option><option value="imported">Imported palette</option><option value="auto">Generated palette</option></select></div>
+      <label style="display:block;margin-top:10px"><input id="subtitleLimitPalette" type="checkbox" checked style="display:inline-block;vertical-align:middle"> Match subtitle colors to active palette</label><div class="hint">Text, outline, and shadow colors are mapped to the nearest available palette colors.</div>
+     </div></details>
+     <div style="margin-top:14px"><label><input id="burnSubtitles" type="checkbox" checked style="display:inline-block;vertical-align:middle"> Burn subtitles into the VMD</label><div class="burn-note">Burn-in only: font, size, wrap width, colors, outline, shadow, palette matching, and individual positions. Standard SRT sidecars contain text and timing only.</div><label style="display:block;margin-top:9px"><input id="exportSidecar" type="checkbox" style="display:inline-block;vertical-align:middle"> Automatically export SRT sidecar after conversion</label></div>
+    </div>
+   </div>
+   <div id="subtitleCheck" class="status warn" style="margin-top:14px">Import or enter SRT captions to begin.</div>
+  </div>
+  <div class="studio-footer">
+   <div class="studio-footer-actions"><button class="primary" id="studioConvert" type="button" disabled>Convert to VMD</button><button class="subtle" id="studioBack" type="button">Back to main interface</button></div>
+   <div id="studioStatusHost" class="studio-status-host"></div>
+  </div>
+ </div>
+</details>
+<section class="panel" id="convertPanel">
+ <div class="section-kicker">Step 3</div><h2>Convert</h2>
+ <div class="actions" id="convertActions"><button class="primary" id="convert" disabled>Convert to VMD</button><button class="subtle" id="cancel" disabled>Cancel</button><span id="stage" class="muted">Waiting for source video.</span></div>
+ <progress id="progress" max="100" value="0"></progress>
+ <div id="result" class="hidden"><div class="kpis" id="stats"></div><div class="row between" style="margin-top:14px"><div id="outputName" class="muted"></div><div class="actions"><button id="download">Download VMD</button><button class="subtle" id="downloadSrt" disabled>Download SRT sidecar</button><button class="subtle" id="extractCreated" disabled>Extract MP4</button><button class="subtle" id="exportOutputPal" disabled>Export SCI32 palette .PAL</button><button class="subtle" id="exportOutputJson" disabled>Export palette JSON</button><button class="subtle" id="exportOutputPng" disabled>Palette PNG</button></div></div></div>
+ <div id="message" class="status hidden"></div>
+</section>
+
+<details class="advanced tool-panel"><summary>Diagnostics · VMD structure validation</summary><div class="details-body"><p class="muted">The converter checks the generated header, Sierra key-frame/delta metadata, video-first block ordering, silent audio records, audio metadata and slice records (when present), exact audio sample round-trip, block offsets, payload boundaries, and method-specific decoded pixels before enabling download.</p><div id="validation" class="muted">No output generated yet.</div></div></details>
+<details class="advanced tool-panel"><summary>Diagnostics · Long-duration encoder stress test</summary><div class="details-body"><p class="muted">Runs synthetic 30-second, 2-minute, and 5-minute mono audio/video streams through the actual VMD assembly and validation routines. This tests encoder structure; it does not replace playback testing in ScummVM or the original Sierra interpreter.</p><div class="row"><button id="stressTest">Run 6 stress tests</button><span id="stressStatus" class="muted">No stress tests run.</span></div><div id="stressResults" class="muted" style="margin-top:12px;white-space:pre-wrap"></div></div></details>
+<details class="advanced tool-panel"><summary>Reference · VMD format notes</summary><div class="details-body"><table><tr><th>Field</th><th>Encoder value</th></tr><tr><td>Header</td><td>816 bytes; header length field = 814</td></tr><tr><td>Video data</td><td>8-bit indexed pixels, 256-color VGA palette</td></tr><tr><td>Frame method</td><td>Method 3 RLE, method 1 sparse deltas (first frame method 2), or method 2 full frames</td></tr><tr><td>Parts per frame</td><td>2 records per block: video then audio; silent mode uses Phantasmagoria-style flag-2 initial mask and flag-3 empty records</td></tr><tr><td>Audio</td><td>Mono: 22.05 kHz, 8-bit unsigned raw PCM; 10 FPS, matching the 2,205-byte slice duration. Stereo uses the experimental 24 kHz old-style DPCM profile.</td></tr><tr><td>Compression</td><td>VMD LZ77 wrapper when smaller; silent SCI32 mode uses method-2 first frame followed by method-1 sparse deltas</td></tr></table></div></details>
+
+<details class="advanced" id="paletteHelp" style="margin-top:18px">
+ <summary>Help · Preserving original VMD colors with palette export</summary>
+ <div class="details-body">
+  <h3 style="font-size:14px;margin:14px 0 6px">Why export the original palette?</h3>
+  <p class="muted">An indexed-color VMD stores pixel values as indexes into a 256-color palette. If a replacement video is converted using a newly generated palette, the same index can represent a different RGB color. That can cause visible color shifts even when the video itself looks correct.</p>
+  <h3 style="font-size:14px;margin:14px 0 6px">Recommended round-trip workflow</h3>
+  <ol>
+   <li>In <strong>Extract MP4 · Open an existing VMD</strong>, load the original Sierra VMD whose colors you want to preserve.</li>
+   <li>Open its <strong>256-color palette</strong> section and choose <strong>Export SCI32 .PAL</strong>. Keep this file with the source VMD.</li>
+   <li>Load the replacement video in the conversion section.</li>
+   <li>Under <strong>Palette source</strong>, choose <strong>Import a palette</strong>, then select the exported `.PAL` file. (You can also choose the loaded VMD palette directly while that VMD remains loaded.)</li>
+   <li>Convert the video. The converter maps its pixels to the closest colors in the original 256-color palette rather than generating a new palette.</li>
+  </ol>
+  <h3 style="font-size:14px;margin:14px 0 6px">What this preserves—and what it cannot</h3>
+  <p class="muted">The imported palette preserves the original palette's color definitions and ordering. It does not guarantee that every source-video color can be represented exactly: colors absent from the original 256 entries must be approximated by the nearest available entry. For the most reliable comparison, use footage intended for the same scene and check the result in the target interpreter.</p>
+  <p class="muted">Subtitle Studio can also export an `.srt` sidecar for ScummVM fan-subtitle support; this is not a native Phantasmagoria interpreter subtitle resource. Burn-in is the compatibility default. The exported `.PAL` is an SCI32 HunkPalette resource. JSON is provided as a readable interchange format, and PNG is a visual reference sheet. The converter also accepts its older 768-byte VGA 6-bit raw palette export for backward compatibility.</p>
+ </div>
+</details>
+
+</main>
+<script>
+(()=>{'use strict';
+/* Localization layer: English source strings, built-in locale packs, and user-importable JSON packs. */
+const LOCALE_KEYS = [
+'Language','Add language…','Locale template','Extract MP4 · Open an existing VMD','Load an existing VMD, preview and inspect its contents, then export it as MP4.','Select VMD','No VMD loaded.','Extract MP4','Ready.','VMD preview','Play','Choose your MP4 or source video','Convert an MP4 (or another browser-supported video) into a new SCI32 VMD. This is the creation workflow. To go in the opposite direction—open an existing VMD and export it as MP4—use Extract MP4 · Open an existing VMD above.','Drop a video file here','or','Browse for video','Output settings','Output profile','Mono · 10 FPS · SCI32','Stereo · 12 FPS · ScummVM experimental','Audio source','Use audio from source video','Use a separate audio file','No audio','Video encoding','Method 3 · RLE full frames','Method 1 · Delta / sparse frames','Method 2 · Uncompressed full frames','Resize behavior','Fit · preserve image, add black bars','Fill · crop edges','Stretch · fill dimensions','Output width','Output height','Frame rate','Separate audio file','Choose audio file','Advanced settings Palette source, quality and frame limits','Palette source, quality and frame limits','Palette sampling quality','Balanced · recommended','High detail · slower','Fast · lower sampling','Maximum output frames','Conversion palette','Generate automatically (default)','Use palette from loaded VMD','Use imported palette','Import palette (.PAL or .JSON)','Choose palette file','Subtitle Studio','← Back to main interface','Load the VMD you want to subtitle. The preview and final burn-in will use that VMD\'s decoded frames. Choose captions, adjust their appearance, and drag each caption into place.','1. Select the target VMD','No VMD selected. Load a VMD to open the subtitle editor.','Choose VMD…','2. Preview and position captions','Import SRT','＋ Add caption at playhead','Next subtitle cue →','Export SRT','Caption text and timing (standard SRT)','No subtitles loaded.','3. Subtitle appearance','Font','Upload font…','Font size (px at 200px video height)','Text color','Caption fill','Subtitle wrap width','Outline and drop shadow','Outline','Thickness','Drop shadow','Blur','Angle','Distance','Palette and color matching','Target VMD palette','Imported palette','Generated palette','Match subtitle colors to active palette','Burn subtitles into the VMD','Automatically export SRT sidecar after conversion','Convert to VMD','Back to main interface','Convert','Cancel','Waiting for source video.','Download VMD','Download SRT sidecar','Diagnostics · VMD structure validation','Diagnostics · Long-duration encoder stress test','Run 6 stress tests','No stress tests run.','Reference · VMD format notes','Help · Preserving original VMD colors with palette export','Why export the original palette?','Recommended round-trip workflow','What this preserves—and what it cannot','Export SCI32 .PAL','Export JSON','Export PNG sheet','Export palette JSON','Palette PNG','Download a JSON translation template. Add a language pack using the downloaded template, then import it here.'];
+const PACKS = {
+'es':{name:'Español',t:['Idioma','Añadir idioma…','Plantilla de idioma','Extraer MP4 · Abrir un VMD existente','Carga un VMD existente, previsualiza e inspecciona su contenido y expórtalo como MP4.','Seleccionar VMD','No hay ningún VMD cargado.','Extraer MP4','Listo.','Vista previa de VMD','Reproducir','Elige tu MP4 o vídeo de origen','Convierte un MP4 (u otro vídeo compatible con el navegador) en un nuevo VMD SCI32. Este es el flujo de creación. Para hacer lo contrario, abre un VMD existente y expórtalo como MP4 usando la sección superior.','Suelta un archivo de vídeo aquí','o','Buscar vídeo','Ajustes de salida','Perfil de salida','Mono · 10 FPS · SCI32','Estéreo · 12 FPS · ScummVM experimental','Fuente de audio','Usar el audio del vídeo de origen','Usar un archivo de audio independiente','Sin audio','Codificación de vídeo','Método 3 · Fotogramas completos RLE','Método 1 · Fotogramas delta / dispersos','Método 2 · Fotogramas completos sin compresión','Ajuste de tamaño','Ajustar · conservar imagen, añadir bandas negras','Rellenar · recortar bordes','Estirar · llenar dimensiones','Ancho de salida','Alto de salida','Velocidad de fotogramas','Archivo de audio independiente','Elegir archivo de audio','Ajustes avanzados: paleta, calidad y límites de fotogramas','Fuente de paleta, calidad y límites de fotogramas','Calidad de muestreo de paleta','Equilibrado · recomendado','Alto detalle · más lento','Rápido · menos muestreo','Máximo de fotogramas de salida','Paleta de conversión','Generar automáticamente (predeterminado)','Usar paleta del VMD cargado','Usar paleta importada','Importar paleta (.PAL o .JSON)','Elegir archivo de paleta','Estudio de subtítulos','← Volver a la interfaz principal','Carga el VMD que quieras subtitular. La vista previa y la incrustación final usarán los fotogramas decodificados de ese VMD. Elige subtítulos, ajusta su aspecto y arrastra cada subtítulo a su posición.','1. Seleccionar el VMD de destino','No hay ningún VMD seleccionado. Carga un VMD para abrir el editor de subtítulos.','Elegir VMD…','2. Previsualizar y colocar subtítulos','Importar SRT','＋ Añadir subtítulo en el cabezal de reproducción','Siguiente subtítulo →','Exportar SRT','Texto y tiempos de subtítulos (SRT estándar)','No hay subtítulos cargados.','3. Apariencia de los subtítulos','Fuente','Cargar fuente…','Tamaño de fuente (px a 200 px de altura de vídeo)','Color del texto','Relleno del subtítulo','Ancho de ajuste del subtítulo','Contorno y sombra','Contorno','Grosor','Sombra','Desenfoque','Ángulo','Distancia','Paleta y correspondencia de color','Paleta del VMD de destino','Paleta importada','Paleta generada','Ajustar los colores del subtítulo a la paleta activa','Incrustar subtítulos en el VMD','Exportar automáticamente el archivo SRT después de la conversión','Convertir a VMD','Volver a la interfaz principal','Convertir','Cancelar','Esperando el vídeo de origen.','Descargar VMD','Descargar archivo SRT','Diagnóstico · Validación de estructura VMD','Diagnóstico · Prueba de codificación de larga duración','Ejecutar 6 pruebas de estrés','No se han ejecutado pruebas.','Referencia · Notas del formato VMD','Ayuda · Conservar los colores originales del VMD mediante la exportación de paleta','¿Por qué exportar la paleta original?','Flujo de trabajo recomendado para ida y vuelta','Qué conserva y qué no','Exportar SCI32 .PAL','Exportar JSON','Exportar hoja PNG','Exportar JSON de paleta','Paleta PNG','Descarga una plantilla JSON de traducción. Añade un paquete de idioma con esa plantilla e impórtalo aquí.']},
+'fr':{name:'Français',t:['Langue','Ajouter une langue…','Modèle de langue','Extraire MP4 · Ouvrir un VMD existant','Chargez un VMD existant, prévisualisez et inspectez son contenu, puis exportez-le en MP4.','Sélectionner un VMD','Aucun VMD chargé.','Extraire MP4','Prêt.','Aperçu VMD','Lire','Choisissez votre MP4 ou vidéo source','Convertissez un MP4 (ou une autre vidéo prise en charge par le navigateur) en nouveau VMD SCI32. Pour l’opération inverse, ouvrez un VMD existant dans la section ci-dessus et exportez-le en MP4.','Déposez un fichier vidéo ici','ou','Parcourir les vidéos','Paramètres de sortie','Profil de sortie','Mono · 10 FPS · SCI32','Stéréo · 12 FPS · ScummVM expérimental','Source audio','Utiliser l’audio de la vidéo source','Utiliser un fichier audio séparé','Aucun audio','Encodage vidéo','Méthode 3 · Images complètes RLE','Méthode 1 · Images delta / clairsemées','Méthode 2 · Images complètes non compressées','Redimensionnement','Adapter · conserver l’image, ajouter des bandes noires','Remplir · rogner les bords','Étirer · remplir les dimensions','Largeur de sortie','Hauteur de sortie','Fréquence d’images','Fichier audio séparé','Choisir un fichier audio','Paramètres avancés : palette, qualité et limites d’images','Source de palette, qualité et limites d’images','Qualité d’échantillonnage de la palette','Équilibré · recommandé','Détails élevés · plus lent','Rapide · échantillonnage réduit','Nombre maximal d’images de sortie','Palette de conversion','Générer automatiquement (par défaut)','Utiliser la palette du VMD chargé','Utiliser la palette importée','Importer une palette (.PAL ou .JSON)','Choisir un fichier de palette','Atelier de sous-titres','← Retour à l’interface principale','Chargez le VMD à sous-titrer. L’aperçu et l’incrustation finale utiliseront ses images décodées. Choisissez les sous-titres, ajustez leur apparence et faites glisser chaque sous-titre pour le positionner.','1. Sélectionner le VMD cible','Aucun VMD sélectionné. Chargez un VMD pour ouvrir l’éditeur de sous-titres.','Choisir un VMD…','2. Prévisualiser et positionner les sous-titres','Importer SRT','＋ Ajouter un sous-titre à la position de lecture','Sous-titre suivant →','Exporter SRT','Texte et minutage des sous-titres (SRT standard)','Aucun sous-titre chargé.','3. Apparence des sous-titres','Police','Charger une police…','Taille de police (px pour une hauteur vidéo de 200 px)','Couleur du texte','Remplissage du sous-titre','Largeur de retour à la ligne','Contour et ombre portée','Contour','Épaisseur','Ombre portée','Flou','Angle','Distance','Palette et correspondance des couleurs','Palette du VMD cible','Palette importée','Palette générée','Adapter les couleurs des sous-titres à la palette active','Incruster les sous-titres dans le VMD','Exporter automatiquement le fichier SRT après conversion','Convertir en VMD','Retour à l’interface principale','Convertir','Annuler','En attente de la vidéo source.','Télécharger le VMD','Télécharger le fichier SRT','Diagnostic · Validation de la structure VMD','Diagnostic · Test d’encodage longue durée','Exécuter 6 tests de résistance','Aucun test exécuté.','Référence · Notes sur le format VMD','Aide · Préserver les couleurs du VMD d’origine avec l’export de palette','Pourquoi exporter la palette d’origine ?','Flux de travail recommandé pour l’aller-retour','Ce qui est préservé — et ce qui ne l’est pas','Exporter SCI32 .PAL','Exporter JSON','Exporter une feuille PNG','Exporter le JSON de palette','Palette PNG','Téléchargez un modèle JSON de traduction. Créez un pack de langue à partir de ce modèle, puis importez-le ici.']},
+'de':{name:'Deutsch',t:['Sprache','Sprache hinzufügen…','Sprachvorlage','MP4 extrahieren · Vorhandene VMD öffnen','Eine vorhandene VMD laden, Vorschau und Inhalt prüfen und anschließend als MP4 exportieren.','VMD auswählen','Keine VMD geladen.','MP4 extrahieren','Bereit.','VMD-Vorschau','Abspielen','MP4 oder Quellvideo auswählen','Ein MP4 (oder ein anderes browserkompatibles Video) in eine neue SCI32-VMD umwandeln. Für den umgekehrten Weg eine vorhandene VMD oben öffnen und als MP4 exportieren.','Videodatei hier ablegen','oder','Video durchsuchen','Ausgabeeinstellungen','Ausgabeprofil','Mono · 10 FPS · SCI32','Stereo · 12 FPS · ScummVM experimentell','Audioquelle','Audio aus Quellvideo verwenden','Separate Audiodatei verwenden','Kein Audio','Videokodierung','Methode 3 · RLE-Vollbilder','Methode 1 · Delta-/Sparse-Frames','Methode 2 · Unkomprimierte Vollbilder','Größenanpassung','Einpassen · Bild erhalten, schwarze Balken hinzufügen','Füllen · Ränder zuschneiden','Strecken · Abmessungen ausfüllen','Ausgabebreite','Ausgabehöhe','Bildrate','Separate Audiodatei','Audiodatei auswählen','Erweiterte Einstellungen: Palette, Qualität und Frame-Limits','Palettenquelle, Qualität und Frame-Limits','Paletten-Abtastqualität','Ausgewogen · empfohlen','Hohe Details · langsamer','Schnell · weniger Abtastung','Maximale Ausgabe-Frames','Konvertierungspalette','Automatisch generieren (Standard)','Palette der geladenen VMD verwenden','Importierte Palette verwenden','Palette importieren (.PAL oder .JSON)','Palettendatei auswählen','Untertitelstudio','← Zurück zur Hauptoberfläche','Laden Sie die VMD, die Sie untertiteln möchten. Vorschau und endgültige Einblendung verwenden die dekodierten Frames dieser VMD. Wählen Sie Untertitel, passen Sie ihr Aussehen an und ziehen Sie sie an die gewünschte Position.','1. Ziel-VMD auswählen','Keine VMD ausgewählt. Laden Sie eine VMD, um den Untertitel-Editor zu öffnen.','VMD auswählen…','2. Untertitel anzeigen und positionieren','SRT importieren','＋ Untertitel an Wiedergabeposition hinzufügen','Nächster Untertitel →','SRT exportieren','Untertiteltext und Zeitangaben (Standard-SRT)','Keine Untertitel geladen.','3. Untertitel-Erscheinungsbild','Schriftart','Schriftart hochladen…','Schriftgröße (px bei 200 px Videohöhe)','Textfarbe','Untertitelfüllung','Untertitel-Umbruchbreite','Kontur und Schlagschatten','Kontur','Stärke','Schlagschatten','Unschärfe','Winkel','Abstand','Palette und Farbanpassung','Ziel-VMD-Palette','Importierte Palette','Generierte Palette','Untertitelfarben an aktive Palette anpassen','Untertitel in die VMD einbrennen','SRT-Begleitdatei nach der Konvertierung automatisch exportieren','In VMD konvertieren','Zurück zur Hauptoberfläche','Konvertieren','Abbrechen','Warte auf Quellvideo.','VMD herunterladen','SRT-Begleitdatei herunterladen','Diagnose · VMD-Strukturprüfung','Diagnose · Langzeit-Encoder-Stresstest','6 Stresstests ausführen','Keine Stresstests ausgeführt.','Referenz · Hinweise zum VMD-Format','Hilfe · Originalfarben der VMD durch Palettenexport erhalten','Warum die Originalpalette exportieren?','Empfohlener Round-Trip-Ablauf','Was erhalten bleibt – und was nicht','SCI32 .PAL exportieren','JSON exportieren','PNG-Blatt exportieren','Paletten-JSON exportieren','Palette PNG','Laden Sie eine JSON-Übersetzungsvorlage herunter. Erstellen Sie damit ein Sprachpaket und importieren Sie es hier.']},
+'pt-BR':{name:'Português (Brasil)',t:['Idioma','Adicionar idioma…','Modelo de idioma','Extrair MP4 · Abrir um VMD existente','Carregue um VMD existente, visualize e inspecione seu conteúdo e exporte como MP4.','Selecionar VMD','Nenhum VMD carregado.','Extrair MP4','Pronto.','Prévia do VMD','Reproduzir','Escolha seu MP4 ou vídeo de origem','Converta um MP4 (ou outro vídeo compatível com o navegador) em um novo VMD SCI32. Para fazer o caminho inverso, abra um VMD existente acima e exporte-o como MP4.','Solte um arquivo de vídeo aqui','ou','Procurar vídeo','Configurações de saída','Perfil de saída','Mono · 10 FPS · SCI32','Estéreo · 12 FPS · ScummVM experimental','Fonte de áudio','Usar áudio do vídeo de origem','Usar um arquivo de áudio separado','Sem áudio','Codificação de vídeo','Método 3 · Quadros completos RLE','Método 1 · Quadros delta / esparsos','Método 2 · Quadros completos sem compressão','Redimensionamento','Ajustar · preservar imagem, adicionar barras pretas','Preencher · cortar bordas','Esticar · preencher dimensões','Largura de saída','Altura de saída','Taxa de quadros','Arquivo de áudio separado','Escolher arquivo de áudio','Configurações avançadas: paleta, qualidade e limites de quadros','Origem da paleta, qualidade e limites de quadros','Qualidade de amostragem da paleta','Equilibrado · recomendado','Alta definição · mais lento','Rápido · menos amostragem','Máximo de quadros de saída','Paleta de conversão','Gerar automaticamente (padrão)','Usar paleta do VMD carregado','Usar paleta importada','Importar paleta (.PAL ou .JSON)','Escolher arquivo de paleta','Estúdio de legendas','← Voltar à interface principal','Carregue o VMD que deseja legendar. A prévia e a gravação final usarão os quadros decodificados desse VMD. Escolha as legendas, ajuste a aparência e arraste cada legenda para posicioná-la.','1. Selecionar o VMD de destino','Nenhum VMD selecionado. Carregue um VMD para abrir o editor de legendas.','Escolher VMD…','2. Visualizar e posicionar legendas','Importar SRT','＋ Adicionar legenda no ponto de reprodução','Próxima legenda →','Exportar SRT','Texto e tempo das legendas (SRT padrão)','Nenhuma legenda carregada.','3. Aparência das legendas','Fonte','Enviar fonte…','Tamanho da fonte (px na altura de vídeo de 200 px)','Cor do texto','Preenchimento da legenda','Largura de quebra da legenda','Contorno e sombra projetada','Contorno','Espessura','Sombra projetada','Desfoque','Ângulo','Distância','Paleta e correspondência de cores','Paleta do VMD de destino','Paleta importada','Paleta gerada','Ajustar cores das legendas à paleta ativa','Gravar legendas no VMD','Exportar automaticamente o arquivo SRT após a conversão','Converter para VMD','Voltar à interface principal','Converter','Cancelar','Aguardando vídeo de origem.','Baixar VMD','Baixar arquivo SRT','Diagnóstico · Validação da estrutura VMD','Diagnóstico · Teste de estresse do codificador de longa duração','Executar 6 testes de estresse','Nenhum teste executado.','Referência · Notas do formato VMD','Ajuda · Preservar as cores originais do VMD com exportação da paleta','Por que exportar a paleta original?','Fluxo de trabalho recomendado para ida e volta','O que é preservado — e o que não é','Exportar SCI32 .PAL','Exportar JSON','Exportar folha PNG','Exportar JSON da paleta','Paleta PNG','Baixe um modelo JSON de tradução. Crie um pacote de idioma com esse modelo e importe-o aqui.']}
+};
+// Additional locales share the same source-key contract. These compact packs cover the primary workflow;
+// any untranslated strings intentionally fall back to English and can be refined by community packs.
+const EXTRA={
+'ja':['日本語','言語を追加…','言語テンプレート','MP4を抽出 · 既存のVMDを開く','既存のVMDを読み込み、プレビューと内容を確認してMP4として書き出します。','VMDを選択','VMDは読み込まれていません。','MP4を抽出','準備完了。','VMDプレビュー','再生','MP4またはソース動画を選択','MP4（またはブラウザー対応動画）を新しいSCI32 VMDに変換します。逆方向の操作では、上のセクションで既存のVMDを開いてMP4に書き出します。','ここに動画ファイルをドロップ','または','動画を参照','出力設定','出力プロファイル','モノラル · 10 FPS · SCI32','ステレオ · 12 FPS · ScummVM実験的','音声ソース','ソース動画の音声を使用','別の音声ファイルを使用','音声なし','動画エンコード','方法3 · RLEフルフレーム','方法1 · 差分／スパースフレーム','方法2 · 非圧縮フルフレーム','サイズ変更','フィット · 画像を保持して黒帯を追加','塗りつぶし · 端を切り抜く','引き伸ばし · サイズに合わせる','出力幅','出力高さ','フレームレート','別の音声ファイル','音声ファイルを選択','詳細設定：パレット、品質、フレーム上限','パレットソース、品質、フレーム上限','パレットサンプリング品質','標準 · 推奨','高精細 · 低速','高速 · サンプリング少なめ','最大出力フレーム数','変換パレット','自動生成（既定）','読み込んだVMDのパレットを使用','インポートしたパレットを使用','パレットをインポート（.PAL / .JSON）','パレットファイルを選択','字幕スタジオ','← メイン画面に戻る','字幕を付けるVMDを読み込みます。プレビューと最終的な焼き込みには、そのVMDのデコード済みフレームを使用します。字幕を選び、外観を調整し、ドラッグして配置します。','1. 対象VMDを選択','VMDが選択されていません。字幕エディターを開くにはVMDを読み込んでください。','VMDを選択…','2. 字幕のプレビューと配置','SRTをインポート','＋ 再生位置に字幕を追加','次の字幕 →','SRTを書き出す','字幕テキストとタイミング（標準SRT）','字幕は読み込まれていません。','3. 字幕の外観','フォント','フォントをアップロード…','フォントサイズ（動画高さ200px時）','文字色','字幕の塗りつぶし','字幕の折り返し幅','縁取りとドロップシャドウ','縁取り','太さ','ドロップシャドウ','ぼかし','角度','距離','パレットと色の調整','対象VMDのパレット','インポートしたパレット','生成されたパレット','字幕色を有効なパレットに合わせる','字幕をVMDに焼き込む','変換後にSRTサイドカーファイルを自動書き出し','VMDに変換','メイン画面に戻る','変換','キャンセル','ソース動画を待機中。','VMDをダウンロード','SRTサイドカーをダウンロード','診断 · VMD構造の検証','診断 · 長時間エンコーダーストレステスト','ストレステストを6件実行','ストレステストは未実行です。','参考 · VMD形式の説明','ヘルプ · パレットを書き出して元のVMDカラーを保持','元のパレットを書き出す理由','推奨される往復変換の手順','保持される内容と保持されない内容','SCI32 .PALを書き出す','JSONを書き出す','PNGシートを書き出す','パレットJSONを書き出す','パレットPNG','翻訳用JSONテンプレートをダウンロードします。テンプレートで言語パックを作成し、ここから読み込んでください。'],
+'zh-CN':['语言','添加语言…','语言模板','提取 MP4 · 打开现有 VMD','加载现有 VMD，预览并检查其内容，然后导出为 MP4。','选择 VMD','尚未加载 VMD。','提取 MP4','就绪。','VMD 预览','播放','选择 MP4 或源视频','将 MP4（或其他浏览器支持的视频）转换为新的 SCI32 VMD。反向操作请在上方打开现有 VMD 并导出为 MP4。','将视频文件拖放到此处','或','浏览视频','输出设置','输出配置','单声道 · 10 FPS · SCI32','立体声 · 12 FPS · ScummVM 实验性','音频来源','使用源视频中的音频','使用单独的音频文件','无音频','视频编码','方法 3 · RLE 完整帧','方法 1 · 差分／稀疏帧','方法 2 · 未压缩完整帧','调整大小方式','适应 · 保留图像并添加黑边','填充 · 裁剪边缘','拉伸 · 填满尺寸','输出宽度','输出高度','帧率','单独的音频文件','选择音频文件','高级设置：调色板、质量和帧数限制','调色板来源、质量和帧数限制','调色板采样质量','平衡 · 推荐','高细节 · 较慢','快速 · 较少采样','最大输出帧数','转换调色板','自动生成（默认）','使用已加载 VMD 的调色板','使用导入的调色板','导入调色板（.PAL 或 .JSON）','选择调色板文件','字幕工作室','← 返回主界面','加载需要添加字幕的 VMD。预览和最终烧录将使用该 VMD 解码后的帧。选择字幕、调整外观，然后拖动每条字幕进行定位。','1. 选择目标 VMD','尚未选择 VMD。加载 VMD 以打开字幕编辑器。','选择 VMD…','2. 预览和定位字幕','导入 SRT','＋ 在播放位置添加字幕','下一条字幕 →','导出 SRT','字幕文本和时间（标准 SRT）','尚未加载字幕。','3. 字幕外观','字体','上传字体…','字体大小（视频高度为 200px 时的像素值）','文字颜色','字幕填充','字幕换行宽度','描边和阴影','描边','粗细','阴影','模糊','角度','距离','调色板和颜色匹配','目标 VMD 调色板','已导入的调色板','生成的调色板','将字幕颜色匹配到当前调色板','将字幕烧录到 VMD','转换后自动导出 SRT 侧车文件','转换为 VMD','返回主界面','转换','取消','等待源视频。','下载 VMD','下载 SRT 侧车文件','诊断 · VMD 结构验证','诊断 · 长时编码器压力测试','运行 6 项压力测试','尚未运行压力测试。','参考 · VMD 格式说明','帮助 · 通过导出调色板保留原始 VMD 颜色','为什么要导出原始调色板？','推荐的往返转换流程','保留的内容与无法保留的内容','导出 SCI32 .PAL','导出 JSON','导出 PNG 色板','导出调色板 JSON','调色板 PNG','下载 JSON 翻译模板。使用模板创建语言包，然后在此处导入。'],
+'zh-TW':['語言','新增語言…','語言範本','擷取 MP4 · 開啟現有 VMD','載入現有 VMD、預覽並檢查內容，然後匯出為 MP4。','選擇 VMD','尚未載入 VMD。','擷取 MP4','就緒。','VMD 預覽','播放','選擇 MP4 或來源影片','將 MP4（或其他瀏覽器支援的影片）轉換為新的 SCI32 VMD。反向操作請在上方開啟現有 VMD 並匯出為 MP4。','將影片檔案拖放到這裡','或','瀏覽影片','輸出設定','輸出設定檔','單聲道 · 10 FPS · SCI32','立體聲 · 12 FPS · ScummVM 實驗性','音訊來源','使用來源影片的音訊','使用個別音訊檔案','無音訊','影片編碼','方法 3 · RLE 完整影格','方法 1 · 差異／稀疏影格','方法 2 · 未壓縮完整影格','調整大小方式','符合 · 保留影像並新增黑邊','填滿 · 裁切邊緣','拉伸 · 填滿尺寸','輸出寬度','輸出高度','影格率','個別音訊檔案','選擇音訊檔案','進階設定：調色盤、品質與影格限制','調色盤來源、品質與影格限制','調色盤取樣品質','平衡 · 建議','高細節 · 較慢','快速 · 較少取樣','最大輸出影格數','轉換調色盤','自動產生（預設）','使用已載入 VMD 的調色盤','使用匯入的調色盤','匯入調色盤（.PAL 或 .JSON）','選擇調色盤檔案','字幕工作室','← 返回主介面','載入要加上字幕的 VMD。預覽和最終燒錄會使用該 VMD 解碼後的影格。選擇字幕、調整外觀，並拖曳每條字幕以設定位置。','1. 選擇目標 VMD','尚未選擇 VMD。載入 VMD 以開啟字幕編輯器。','選擇 VMD…','2. 預覽與定位字幕','匯入 SRT','＋ 在播放位置新增字幕','下一條字幕 →','匯出 SRT','字幕文字與時間（標準 SRT）','尚未載入字幕。','3. 字幕外觀','字型','上傳字型…','字型大小（影片高度 200px 時）','文字顏色','字幕填滿','字幕換行寬度','外框與陰影','外框','粗細','陰影','模糊','角度','距離','調色盤與色彩比對','目標 VMD 調色盤','已匯入的調色盤','產生的調色盤','將字幕顏色符合目前調色盤','將字幕燒錄至 VMD','轉換後自動匯出 SRT 側錄檔','轉換為 VMD','返回主介面','轉換','取消','等待來源影片。','下載 VMD','下載 SRT 側錄檔','診斷 · VMD 結構驗證','診斷 · 長時間編碼器壓力測試','執行 6 項壓力測試','尚未執行壓力測試。','參考 · VMD 格式說明','說明 · 透過匯出調色盤保留原始 VMD 色彩','為何要匯出原始調色盤？','建議的往返轉換流程','保留的內容與無法保留的內容','匯出 SCI32 .PAL','匯出 JSON','匯出 PNG 色票','匯出調色盤 JSON','調色盤 PNG','下載 JSON 翻譯範本。使用範本建立語言套件，然後在此匯入。'],
+'ko':['언어','언어 추가…','언어 템플릿','MP4 추출 · 기존 VMD 열기','기존 VMD를 불러와 미리 보고 내용을 확인한 다음 MP4로 내보냅니다.','VMD 선택','로드된 VMD가 없습니다.','MP4 추출','준비됨.','VMD 미리 보기','재생','MP4 또는 원본 동영상 선택','MP4(또는 브라우저에서 지원하는 다른 동영상)를 새 SCI32 VMD로 변환합니다. 반대 작업은 위에서 기존 VMD를 열고 MP4로 내보내세요.','여기에 동영상 파일 놓기','또는','동영상 찾아보기','출력 설정','출력 프로필','모노 · 10 FPS · SCI32','스테레오 · 12 FPS · ScummVM 실험적','오디오 소스','원본 동영상의 오디오 사용','별도 오디오 파일 사용','오디오 없음','동영상 인코딩','방법 3 · RLE 전체 프레임','방법 1 · 델타 / 희소 프레임','방법 2 · 비압축 전체 프레임','크기 조정','맞춤 · 이미지 유지, 검은 여백 추가','채우기 · 가장자리 자르기','늘이기 · 크기에 맞춤','출력 너비','출력 높이','프레임 속도','별도 오디오 파일','오디오 파일 선택','고급 설정: 팔레트, 품질 및 프레임 제한','팔레트 소스, 품질 및 프레임 제한','팔레트 샘플링 품질','균형 · 권장','고품질 · 느림','빠름 · 샘플링 감소','최대 출력 프레임','변환 팔레트','자동 생성 (기본값)','로드된 VMD 팔레트 사용','가져온 팔레트 사용','팔레트 가져오기 (.PAL 또는 .JSON)','팔레트 파일 선택','자막 스튜디오','← 메인 인터페이스로 돌아가기','자막을 추가할 VMD를 불러오세요. 미리 보기와 최종 자막 삽입에는 해당 VMD의 디코딩된 프레임이 사용됩니다. 자막을 선택하고 모양을 조정한 다음 드래그하여 배치하세요.','1. 대상 VMD 선택','선택된 VMD가 없습니다. 자막 편집기를 열려면 VMD를 불러오세요.','VMD 선택…','2. 자막 미리 보기 및 위치 지정','SRT 가져오기','＋ 재생 위치에 자막 추가','다음 자막 →','SRT 내보내기','자막 텍스트 및 타이밍 (표준 SRT)','로드된 자막이 없습니다.','3. 자막 모양','글꼴','글꼴 업로드…','글꼴 크기 (동영상 높이 200px 기준)','텍스트 색상','자막 채우기','자막 줄바꿈 너비','윤곽선 및 그림자','윤곽선','두께','그림자','흐림','각도','거리','팔레트 및 색상 일치','대상 VMD 팔레트','가져온 팔레트','생성된 팔레트','자막 색상을 활성 팔레트에 맞춤','VMD에 자막 삽입','변환 후 SRT 사이드카 자동 내보내기','VMD로 변환','메인 인터페이스로 돌아가기','변환','취소','원본 동영상을 기다리는 중.','VMD 다운로드','SRT 사이드카 다운로드','진단 · VMD 구조 검증','진단 · 장시간 인코더 스트레스 테스트','스트레스 테스트 6개 실행','실행된 스트레스 테스트가 없습니다.','참고 · VMD 형식 설명','도움말 · 팔레트 내보내기로 원본 VMD 색상 보존','원본 팔레트를 내보내는 이유','권장 왕복 변환 작업 흐름','보존되는 항목과 보존되지 않는 항목','SCI32 .PAL 내보내기','JSON 내보내기','PNG 시트 내보내기','팔레트 JSON 내보내기','팔레트 PNG','JSON 번역 템플릿을 다운로드하세요. 템플릿으로 언어 팩을 만든 다음 여기서 가져오세요.']
+};
+for(const [code,arr] of Object.entries(EXTRA)) PACKS[code]={name:({'ja':'日本語','zh-CN':'简体中文','zh-TW':'繁體中文','ko':'한국어'})[code],t:arr};
+// Further common languages use the same extensible source-string map. Missing entries remain English.
+const EXTRA_MAPS={
+'it':{name:'Italiano',map:{'Language':'Lingua','Add language…':'Aggiungi lingua…','Locale template':'Modello di lingua','Extract MP4 · Open an existing VMD':'Estrai MP4 · Apri un VMD esistente','Load an existing VMD, preview and inspect its contents, then export it as MP4.':'Carica un VMD esistente, visualizzane e ispezionane il contenuto, quindi esportalo come MP4.','Select VMD':'Seleziona VMD','No VMD loaded.':'Nessun VMD caricato.','Extract MP4':'Estrai MP4','Ready.':'Pronto.','VMD preview':'Anteprima VMD','Play':'Riproduci','Choose your MP4 or source video':'Scegli il tuo MP4 o video sorgente','Output settings':'Impostazioni di output','Output profile':'Profilo di output','Audio source':'Sorgente audio','Use audio from source video':'Usa l’audio del video sorgente','Use a separate audio file':'Usa un file audio separato','No audio':'Nessun audio','Video encoding':'Codifica video','Resize behavior':'Modalità di ridimensionamento','Output width':'Larghezza output','Output height':'Altezza output','Frame rate':'Frequenza fotogrammi','Separate audio file':'File audio separato','Choose audio file':'Scegli file audio','Palette source, quality and frame limits':'Sorgente palette, qualità e limiti dei fotogrammi','Palette sampling quality':'Qualità di campionamento della palette','Maximum output frames':'Numero massimo di fotogrammi','Conversion palette':'Palette di conversione','Generate automatically (default)':'Genera automaticamente (predefinito)','Use palette from loaded VMD':'Usa la palette del VMD caricato','Use imported palette':'Usa la palette importata','Import palette (.PAL or .JSON)':'Importa palette (.PAL o .JSON)','Subtitle Studio':'Studio sottotitoli','← Back to main interface':'← Torna all’interfaccia principale','Choose VMD…':'Scegli VMD…','Import SRT':'Importa SRT','＋ Add caption at playhead':'＋ Aggiungi sottotitolo alla posizione di riproduzione','Next subtitle cue →':'Sottotitolo successivo →','Export SRT':'Esporta SRT','Font':'Carattere','Upload font…':'Carica carattere…','Text color':'Colore del testo','Outline and drop shadow':'Contorno e ombra esterna','Outline':'Contorno','Thickness':'Spessore','Drop shadow':'Ombra esterna','Blur':'Sfocatura','Angle':'Angolo','Distance':'Distanza','Palette and color matching':'Palette e corrispondenza colori','Burn subtitles into the VMD':'Incorpora i sottotitoli nel VMD','Automatically export SRT sidecar after conversion':'Esporta automaticamente il file SRT dopo la conversione','Convert to VMD':'Converti in VMD','Back to main interface':'Torna all’interfaccia principale','Convert':'Converti','Cancel':'Annulla','Waiting for source video.':'In attesa del video sorgente.','Download VMD':'Scarica VMD','Download SRT sidecar':'Scarica file SRT','Run 6 stress tests':'Esegui 6 test di stress','No stress tests run.':'Nessun test di stress eseguito.','Export SCI32 .PAL':'Esporta SCI32 .PAL','Export JSON':'Esporta JSON','Export PNG sheet':'Esporta tavola PNG'}},
+'ru':{name:'Русский',map:{'Language':'Язык','Add language…':'Добавить язык…','Locale template':'Шаблон перевода','Extract MP4 · Open an existing VMD':'Извлечь MP4 · Открыть существующий VMD','Load an existing VMD, preview and inspect its contents, then export it as MP4.':'Загрузите существующий VMD, просмотрите и изучите его содержимое, затем экспортируйте в MP4.','Select VMD':'Выбрать VMD','No VMD loaded.':'VMD не загружен.','Extract MP4':'Извлечь MP4','Ready.':'Готово.','VMD preview':'Предпросмотр VMD','Play':'Воспроизвести','Choose your MP4 or source video':'Выберите MP4 или исходное видео','Output settings':'Настройки вывода','Output profile':'Профиль вывода','Audio source':'Источник аудио','Use audio from source video':'Использовать аудио исходного видео','Use a separate audio file':'Использовать отдельный аудиофайл','No audio':'Без аудио','Video encoding':'Кодирование видео','Resize behavior':'Режим изменения размера','Output width':'Ширина выходного видео','Output height':'Высота выходного видео','Frame rate':'Частота кадров','Separate audio file':'Отдельный аудиофайл','Choose audio file':'Выбрать аудиофайл','Palette source, quality and frame limits':'Источник палитры, качество и ограничение кадров','Palette sampling quality':'Качество выборки палитры','Maximum output frames':'Максимальное число кадров','Conversion palette':'Палитра конвертации','Generate automatically (default)':'Создать автоматически (по умолчанию)','Use palette from loaded VMD':'Использовать палитру загруженного VMD','Use imported palette':'Использовать импортированную палитру','Import palette (.PAL or .JSON)':'Импортировать палитру (.PAL или .JSON)','Subtitle Studio':'Редактор субтитров','← Back to main interface':'← Назад к основному интерфейсу','Choose VMD…':'Выбрать VMD…','Import SRT':'Импортировать SRT','＋ Add caption at playhead':'＋ Добавить субтитр в текущей позиции','Next subtitle cue →':'Следующий субтитр →','Export SRT':'Экспортировать SRT','Font':'Шрифт','Upload font…':'Загрузить шрифт…','Text color':'Цвет текста','Outline and drop shadow':'Обводка и тень','Outline':'Обводка','Thickness':'Толщина','Drop shadow':'Тень','Blur':'Размытие','Angle':'Угол','Distance':'Расстояние','Palette and color matching':'Палитра и подбор цветов','Burn subtitles into the VMD':'Встроить субтитры в VMD','Automatically export SRT sidecar after conversion':'Автоматически экспортировать файл SRT после конвертации','Convert to VMD':'Преобразовать в VMD','Back to main interface':'Назад к основному интерфейсу','Convert':'Преобразовать','Cancel':'Отмена','Waiting for source video.':'Ожидание исходного видео.','Download VMD':'Скачать VMD','Download SRT sidecar':'Скачать файл SRT','Run 6 stress tests':'Запустить 6 стресс-тестов','No stress tests run.':'Стресс-тесты не запускались.','Export SCI32 .PAL':'Экспорт SCI32 .PAL','Export JSON':'Экспорт JSON','Export PNG sheet':'Экспорт листа PNG'}},
+'pl':{name:'Polski',map:{'Language':'Język','Add language…':'Dodaj język…','Locale template':'Szablon języka','Extract MP4 · Open an existing VMD':'Wyodrębnij MP4 · Otwórz istniejący VMD','Load an existing VMD, preview and inspect its contents, then export it as MP4.':'Wczytaj istniejący VMD, wyświetl podgląd i sprawdź jego zawartość, a następnie wyeksportuj go jako MP4.','Select VMD':'Wybierz VMD','No VMD loaded.':'Nie wczytano pliku VMD.','Extract MP4':'Wyodrębnij MP4','Ready.':'Gotowe.','VMD preview':'Podgląd VMD','Play':'Odtwórz','Choose your MP4 or source video':'Wybierz plik MP4 lub wideo źródłowe','Output settings':'Ustawienia wyjściowe','Output profile':'Profil wyjściowy','Audio source':'Źródło dźwięku','Use audio from source video':'Użyj dźwięku z wideo źródłowego','Use a separate audio file':'Użyj osobnego pliku audio','No audio':'Bez dźwięku','Video encoding':'Kodowanie wideo','Resize behavior':'Sposób zmiany rozmiaru','Output width':'Szerokość wyjściowa','Output height':'Wysokość wyjściowa','Frame rate':'Liczba klatek na sekundę','Separate audio file':'Osobny plik audio','Choose audio file':'Wybierz plik audio','Palette source, quality and frame limits':'Źródło palety, jakość i limity klatek','Palette sampling quality':'Jakość próbkowania palety','Maximum output frames':'Maksymalna liczba klatek wyjściowych','Conversion palette':'Paleta konwersji','Generate automatically (default)':'Generuj automatycznie (domyślnie)','Use palette from loaded VMD':'Użyj palety z wczytanego VMD','Use imported palette':'Użyj zaimportowanej palety','Import palette (.PAL or .JSON)':'Importuj paletę (.PAL lub .JSON)','Subtitle Studio':'Studio napisów','← Back to main interface':'← Wróć do głównego interfejsu','Choose VMD…':'Wybierz VMD…','Import SRT':'Importuj SRT','＋ Add caption at playhead':'＋ Dodaj napis w bieżącej pozycji','Next subtitle cue →':'Następny napis →','Export SRT':'Eksportuj SRT','Font':'Czcionka','Upload font…':'Prześlij czcionkę…','Text color':'Kolor tekstu','Outline and drop shadow':'Kontur i cień','Outline':'Kontur','Thickness':'Grubość','Drop shadow':'Cień','Blur':'Rozmycie','Angle':'Kąt','Distance':'Odległość','Palette and color matching':'Paleta i dopasowanie kolorów','Burn subtitles into the VMD':'Wypal napisy w pliku VMD','Automatically export SRT sidecar after conversion':'Automatycznie eksportuj plik SRT po konwersji','Convert to VMD':'Konwertuj do VMD','Back to main interface':'Wróć do głównego interfejsu','Convert':'Konwertuj','Cancel':'Anuluj','Waiting for source video.':'Oczekiwanie na wideo źródłowe.','Download VMD':'Pobierz VMD','Download SRT sidecar':'Pobierz plik SRT','Run 6 stress tests':'Uruchom 6 testów obciążeniowych','No stress tests run.':'Nie uruchomiono testów obciążeniowych.','Export SCI32 .PAL':'Eksportuj SCI32 .PAL','Export JSON':'Eksportuj JSON','Export PNG sheet':'Eksportuj arkusz PNG'}}
+};
+// Build source-string dictionaries from parallel arrays. Untranslated strings fall back to English.
+const english=LOCALE_KEYS;const dictionaries={en:{name:'English',map:{}}};
+for(const [code,pack] of Object.entries(PACKS)){const map={};english.forEach((key,i)=>{if(pack.t[i]&&pack.t[i]!==key)map[key]=pack.t[i];});dictionaries[code]={name:pack.name,map};}
+Object.assign(dictionaries,EXTRA_MAPS);
+const DIAGNOSTIC_MAPS={"es":{"Header validation failed.":"La validación del encabezado ha fallado.","Block/part table sizes do not match file length.":"Las tablas de bloques y partes no coinciden con la longitud del archivo.","Audio header metadata or sound-present flag validation failed.":"Los metadatos del encabezado de audio no son válidos.","No usable embedded audio track was detected; creating silent VMD output.":"No se detectó una pista de audio utilizable; se creará un VMD sin sonido.","Palette JSON must contain 256 colors.":"El JSON de la paleta debe contener 256 colores.","Palette JSON could not be parsed.":"No se pudo interpretar el JSON de la paleta.","Why export the original palette?":"¿Por qué exportar la paleta original?","Recommended round-trip workflow":"Flujo de trabajo recomendado de ida y vuelta","What this preserves—and what it cannot":"Qué se conserva y cuáles son los límites."},"fr":{"Header validation failed.":"La validation de l’en-tête a échoué.","Block/part table sizes do not match file length.":"Les tables de blocs et de parties ne correspondent pas à la longueur du fichier.","Audio header metadata or sound-present flag validation failed.":"Les métadonnées de l’en-tête audio ne sont pas valides.","No usable embedded audio track was detected; creating silent VMD output.":"Aucune piste audio exploitable détectée ; le VMD sera créé sans son.","Palette JSON must contain 256 colors.":"Le JSON de palette doit contenir 256 couleurs.","Palette JSON could not be parsed.":"Impossible d’analyser le JSON de la palette.","Why export the original palette?":"Pourquoi exporter la palette d’origine ?","Recommended round-trip workflow":"Procédure recommandée pour l’aller-retour","What this preserves—and what it cannot":"Ce qui est préservé et les limites"},"de":{"Header validation failed.":"Die Überprüfung des Headers ist fehlgeschlagen.","Block/part table sizes do not match file length.":"Die Block-/Teiltabellen stimmen nicht mit der Dateilänge überein.","Audio header metadata or sound-present flag validation failed.":"Die Audio-Header-Metadaten sind ungültig.","No usable embedded audio track was detected; creating silent VMD output.":"Keine verwendbare Audiospur erkannt; die VMD-Ausgabe wird stumm erstellt.","Palette JSON must contain 256 colors.":"Das Paletten-JSON muss 256 Farben enthalten.","Palette JSON could not be parsed.":"Das Paletten-JSON konnte nicht gelesen werden.","Why export the original palette?":"Warum die Originalpalette exportieren?","Recommended round-trip workflow":"Empfohlener Hin- und Rückkonvertierungsablauf","What this preserves—and what it cannot":"Was erhalten bleibt und was nicht"},"pt-BR":{"Header validation failed.":"A validação do cabeçalho falhou.","Block/part table sizes do not match file length.":"As tabelas de blocos e partes não correspondem ao tamanho do arquivo.","Audio header metadata or sound-present flag validation failed.":"Os metadados do cabeçalho de áudio são inválidos.","No usable embedded audio track was detected; creating silent VMD output.":"Nenhuma faixa de áudio utilizável foi detectada; o VMD será criado sem áudio.","Palette JSON must contain 256 colors.":"O JSON da paleta deve conter 256 cores.","Palette JSON could not be parsed.":"Não foi possível interpretar o JSON da paleta.","Why export the original palette?":"Por que exportar a paleta original?","Recommended round-trip workflow":"Fluxo recomendado de conversão de ida e volta","What this preserves—and what it cannot":"O que é preservado e quais são os limites"},"ja":{"Header validation failed.":"ヘッダーの検証に失敗しました。","Block/part table sizes do not match file length.":"ブロック／パートテーブルのサイズがファイル長と一致しません。","Audio header metadata or sound-present flag validation failed.":"音声ヘッダーのメタデータが無効です。","No usable embedded audio track was detected; creating silent VMD output.":"使用可能な埋め込み音声がありません。無音のVMDを作成します。","Palette JSON must contain 256 colors.":"パレットJSONには256色が必要です。","Palette JSON could not be parsed.":"パレットJSONを解析できませんでした。","Why export the original palette?":"元のパレットをエクスポートする理由","Recommended round-trip workflow":"推奨する往復変換の手順","What this preserves—and what it cannot":"保持できる内容とその制限"},"zh-CN":{"Header validation failed.":"标头验证失败。","Block/part table sizes do not match file length.":"区块／部分表大小与文件长度不匹配。","Audio header metadata or sound-present flag validation failed.":"音频标头元数据无效。","No usable embedded audio track was detected; creating silent VMD output.":"未检测到可用的内嵌音轨；将创建静音 VMD。","Palette JSON must contain 256 colors.":"调色板 JSON 必须包含 256 种颜色。","Palette JSON could not be parsed.":"无法解析调色板 JSON。","Why export the original palette?":"为什么要导出原始调色板？","Recommended round-trip workflow":"推荐的往返转换流程","What this preserves—and what it cannot":"可以保留的内容及其限制"},"ko":{"Header validation failed.":"헤더 검증에 실패했습니다.","Block/part table sizes do not match file length.":"블록/파트 테이블 크기가 파일 길이와 일치하지 않습니다.","Audio header metadata or sound-present flag validation failed.":"오디오 헤더 메타데이터가 올바르지 않습니다.","No usable embedded audio track was detected; creating silent VMD output.":"사용 가능한 내장 오디오가 없습니다. 무음 VMD를 만듭니다.","Palette JSON must contain 256 colors.":"팔레트 JSON에는 256개의 색상이 있어야 합니다.","Palette JSON could not be parsed.":"팔레트 JSON을 해석할 수 없습니다.","Why export the original palette?":"원본 팔레트를 내보내는 이유","Recommended round-trip workflow":"권장 왕복 변환 절차","What this preserves—and what it cannot":"보존되는 항목과 한계"},"it":{"Header validation failed.":"Convalida dell’intestazione non riuscita.","Block/part table sizes do not match file length.":"Le tabelle blocchi/parti non corrispondono alla lunghezza del file.","Audio header metadata or sound-present flag validation failed.":"I metadati dell’intestazione audio non sono validi.","No usable embedded audio track was detected; creating silent VMD output.":"Nessuna traccia audio utilizzabile rilevata; verrà creato un VMD senza audio.","Palette JSON must contain 256 colors.":"Il JSON della palette deve contenere 256 colori.","Palette JSON could not be parsed.":"Impossibile analizzare il JSON della palette.","Why export the original palette?":"Perché esportare la palette originale?","Recommended round-trip workflow":"Procedura consigliata per la conversione di andata e ritorno","What this preserves—and what it cannot":"Cosa viene preservato e quali sono i limiti"},"ru":{"Header validation failed.":"Проверка заголовка не пройдена.","Block/part table sizes do not match file length.":"Таблицы блоков и частей не соответствуют длине файла.","Audio header metadata or sound-present flag validation failed.":"Метаданные аудиозаголовка недействительны.","No usable embedded audio track was detected; creating silent VMD output.":"Не найдена пригодная встроенная аудиодорожка; будет создан VMD без звука.","Palette JSON must contain 256 colors.":"JSON палитры должен содержать 256 цветов.","Palette JSON could not be parsed.":"Не удалось разобрать JSON палитры.","Why export the original palette?":"Зачем экспортировать исходную палитру?","Recommended round-trip workflow":"Рекомендуемый порядок обратного преобразования","What this preserves—and what it cannot":"Что сохраняется и каковы ограничения"},"pl":{"Header validation failed.":"Weryfikacja nagłówka nie powiodła się.","Block/part table sizes do not match file length.":"Tabele bloków/części nie odpowiadają długości pliku.","Audio header metadata or sound-present flag validation failed.":"Metadane nagłówka audio są nieprawidłowe.","No usable embedded audio track was detected; creating silent VMD output.":"Nie wykryto użytecznej ścieżki audio; zostanie utworzony niemy plik VMD.","Palette JSON must contain 256 colors.":"Plik JSON palety musi zawierać 256 kolorów.","Palette JSON could not be parsed.":"Nie można odczytać pliku JSON palety.","Why export the original palette?":"Dlaczego eksportować oryginalną paletę?","Recommended round-trip workflow":"Zalecany przebieg konwersji w obie strony","What this preserves—and what it cannot":"Co można zachować, a czego nie"}};
+for(const [code,map] of Object.entries(DIAGNOSTIC_MAPS)){if(dictionaries[code])Object.assign(dictionaries[code].map,map);}
+let activeLocale='en';const originalText=new WeakMap(),originalAttrs=new WeakMap();
+function currentMap(){return dictionaries[activeLocale]?.map||{};}
+function translateNode(node){if(!originalText.has(node))originalText.set(node,node.nodeValue);const src=originalText.get(node),trim=src.trim();if(!trim)return;const translated=currentMap()[trim];if(translated!==undefined)node.nodeValue=src.replace(trim,translated);else node.nodeValue=src;}
+function translateElement(el){for(const a of ['placeholder','title','aria-label']){if(el.hasAttribute?.(a)){let m=originalAttrs.get(el);if(!m){m={};originalAttrs.set(el,m);}if(!(a in m))m[a]=el.getAttribute(a);const src=m[a];el.setAttribute(a,currentMap()[src]??src);}}}
+function applyLocale(code,remember=true){if(!dictionaries[code])return;activeLocale=code;document.documentElement.lang=code;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())translateNode(n);document.querySelectorAll('input,button,select,textarea,[aria-label],[title]').forEach(translateElement);const sel=document.getElementById('languageSelect');if(sel)sel.value=code;if(remember){try{localStorage.setItem('sciVmdLocale',code);}catch(_){}}}
+function addLanguage(code,name,map){if(!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code)||!name||typeof map!=='object'||Array.isArray(map))throw Error('Invalid language pack.');dictionaries[code]={name,map};try{const saved=JSON.parse(localStorage.getItem('sciVmdCustomLocales')||'{}');saved[code]={name,map};localStorage.setItem('sciVmdCustomLocales',JSON.stringify(saved));}catch(_){}refreshLanguageOptions();applyLocale(code);}
+function refreshLanguageOptions(){const sel=document.getElementById('languageSelect');if(!sel)return;const prior=activeLocale;sel.innerHTML='';for(const [code,p] of Object.entries(dictionaries)){const o=document.createElement('option');o.value=code;o.textContent=p.name;sel.append(o);}sel.value=prior;}
+const observer=new MutationObserver(records=>{for(const r of records){for(const node of r.addedNodes){if(node.nodeType===Node.TEXT_NODE)translateNode(node);else if(node.nodeType===Node.ELEMENT_NODE){const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())translateNode(n);translateElement(node);node.querySelectorAll?.('input,button,select,textarea,[aria-label],[title]').forEach(translateElement);}}}});
+function initLocalization(){try{const savedPacks=JSON.parse(localStorage.getItem('sciVmdCustomLocales')||'{}');for(const [code,pack] of Object.entries(savedPacks)){if(!dictionaries[code]&&pack&&typeof pack.name==='string'&&pack.map&&typeof pack.map==='object')dictionaries[code]={name:pack.name,map:pack.map};}}catch(_){}refreshLanguageOptions();document.getElementById('languageSelect')?.addEventListener('change',e=>applyLocale(e.target.value));document.getElementById('importLocaleButton')?.addEventListener('click',()=>document.getElementById('localeFile').click());document.getElementById('localeFile')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const pack=JSON.parse(await f.text());addLanguage(pack.code,pack.name,pack.translations||pack.map||{});}catch(err){alert('Could not load language pack: '+err.message);}e.target.value='';});document.getElementById('localeTemplateButton')?.addEventListener('click',()=>{const template={code:'xx',name:'Your language',translations:Object.fromEntries(LOCALE_KEYS.map(k=>[k,k]))};const blob=new Blob([JSON.stringify(template,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sci-vmd-locale-template.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});observer.observe(document.body,{childList:true,subtree:true});let saved='en';try{saved=localStorage.getItem('sciVmdLocale')||'en';}catch(_){}applyLocale(dictionaries[saved]?saved:'en',false);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLocalization,{once:true});else initLocalization();
+const $=id=>document.getElementById(id);let sourceURL=null,outputBlob=null,outputFileName='converted.vmd',cancelled=false,importedPalette=null,lastGeneratedPalette=null,subtitleTargetActive=false;
+const subtitlePositions=new Map();
+const AUDIO_RATE=22050,AUDIO_SAMPLES_PER_FRAME=2205,AUDIO_PREROLL_SLICES=27;
+const STEREO_RATE=24000,STEREO_SAMPLES_PER_SLICE=2000,STEREO_SLICE_BYTES=4000,STEREO_STARTUP_SLICES=15;
+const wait=()=>new Promise(r=>setTimeout(r,0));
+function normalizePalette(input,label='palette'){
+ if(!Array.isArray(input)||input.length!==256)throw Error(`${label} must contain exactly 256 colors.`);
+ return input.map((c,i)=>{if(!Array.isArray(c)||c.length<3)throw Error(`${label} color ${i} is invalid.`);const rgb=c.slice(0,3).map(Number);if(rgb.some(x=>!Number.isFinite(x)||x<0||x>63||!Number.isInteger(x)))throw Error(`${label} color ${i} must use integer VGA 6-bit channels (0–63).`);return rgb;});
+}
+function paletteBytes(palette){
+ const p=normalizePalette(palette,'VMD palette');
+ // SCI32 HunkPalette, matching ScummVM's HunkPalette::write layout:
+ // 13-byte hunk header, one palette entry beginning at offset 15,
+ // 22-byte entry header, then 256 records of {used, R, G, B}.
+ // SCI32 palette RGB components are 8-bit; VMD header values are VGA 6-bit.
+ const out=new Uint8Array(1063),entryOffset=15,entryHeader=22;
+ out[10]=1;                 // one palette in this hunk
+ out[entryOffset]=entryOffset;
+ out[entryOffset+10]=0;     // first palette index
+ out[entryOffset+14]=0;     // 256 colors, little-endian uint16
+ out[entryOffset+15]=1;
+ out[entryOffset+16]=1;     // default used flag
+ out[entryOffset+17]=0;     // per-color used flags follow
+ out[entryOffset+18]=1;     // version = 1, little-endian uint32
+ const dataOffset=entryOffset+entryHeader;
+ for(let i=0;i<256;i++){
+  const c=p[i],o=dataOffset+i*4;
+  out[o]=1;
+  out[o+1]=Math.round(c[0]*255/63);
+  out[o+2]=Math.round(c[1]*255/63);
+  out[o+3]=Math.round(c[2]*255/63);
+ }
+ return out;
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function exportPalette(palette,base,kind){const p=normalizePalette(palette);if(kind==='pal'){downloadBlob(new Blob([paletteBytes(p)],{type:'application/octet-stream'}),base+'.pal');return;}
+ if(kind==='json'){const colors=p.map((c,index)=>({index,vga6:{r:c[0],g:c[1],b:c[2]},rgb8:{r:Math.round(c[0]*255/63),g:Math.round(c[1]*255/63),b:Math.round(c[2]*255/63)}}));downloadBlob(new Blob([JSON.stringify({format:'SCI VMD VGA palette',version:1,encoding:'VGA 6-bit RGB',colors},null,2)],{type:'application/json'}),base+'.json');return;}
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const ctx=canvas.getContext('2d');ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<256;i++){const x=(i%16)*32,y=Math.floor(i/16)*32,c=p[i],r=Math.round(c[0]*255/63),g=Math.round(c[1]*255/63),b=Math.round(c[2]*255/63);ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(x,y,32,32);ctx.fillStyle=(r*0.299+g*0.587+b*0.114)>145?'#000':'#fff';ctx.fillText(i.toString(16).padStart(2,'0').toUpperCase(),x+16,y+16);}canvas.toBlob(blob=>{if(blob)downloadBlob(blob,base+'.png');else throw Error('Could not create palette PNG.');},'image/png');
+}
+async function readImportedPalette(file){const bytes=new Uint8Array(await file.arrayBuffer());if(/\.json$/i.test(file.name)){let data;try{data=JSON.parse(new TextDecoder().decode(bytes));}catch{throw Error('Palette JSON could not be parsed.');}let colors=Array.isArray(data)?data:data.colors;if(!Array.isArray(colors)||colors.length!==256)throw Error('Palette JSON must contain 256 colors.');if(colors[0]?.vga6){colors=colors.map(c=>[c.vga6.r,c.vga6.g,c.vga6.b]);}else if(colors[0]&&!Array.isArray(colors[0])){colors=colors.map(c=>[c.r,c.g,c.b]);}else if(colors.some(c=>Array.isArray(c)&&c.some(v=>Number(v)>63))){colors=colors.map(c=>c.slice(0,3).map(v=>Math.max(0,Math.min(63,Math.round(Number(v)*63/255)))));}return normalizePalette(colors,'Imported palette');}
+ if(bytes.length===1063){
+  // SCI32 HunkPalette resource (DOS/Windows little-endian layout).
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),entry=15;
+  if(bytes[10]!==1)throw Error('SCI32 .PAL must contain exactly one palette entry.');
+  const start=bytes[entry+10],count=dv.getUint16(entry+14,true),sharedUsed=bytes[entry+17];
+  if(start!==0||count!==256)throw Error(`SCI32 .PAL must define all 256 colors from index 0 (found start ${start}, count ${count}).`);
+  if(sharedUsed!==0&&sharedUsed!==1)throw Error('SCI32 .PAL has an invalid shared-used flag.');
+  const dataOffset=entry+22,colors=[];
+  for(let i=0;i<256;i++){
+   const o=dataOffset+i*(sharedUsed?3:4),used=sharedUsed?bytes[entry+16]:bytes[o];
+   if(used>1)throw Error(`SCI32 .PAL color ${i} has an invalid used flag.`);
+   const c=sharedUsed?o:o+1;
+   colors.push([Math.round(bytes[c]*63/255),Math.round(bytes[c+1]*63/255),Math.round(bytes[c+2]*63/255)]);
+  }
+  return normalizePalette(colors,'SCI32 .PAL');
+ }
+ if(bytes.length===768){
+  // Backward compatibility with the v2.16 raw 6-bit RGB export.
+  for(let i=0;i<bytes.length;i++)if(bytes[i]>63)throw Error(`Legacy raw .PAL channel byte ${i} is ${bytes[i]}, outside the VGA 6-bit range 0–63.`);
+  const colors=[];for(let i=0;i<256;i++)colors.push([bytes[i*3],bytes[i*3+1],bytes[i*3+2]]);return colors;
+ }
+ throw Error(`Unsupported .PAL size (${bytes.length} bytes). Expected an SCI32 HunkPalette (1063 bytes) or legacy raw VGA palette (768 bytes).`);
+}
+function currentLoadedPalette(){if(!loadedVmdState?.palette)throw Error('Load and preview a VMD in the Extract MP4 panel first.');return normalizePalette(loadedVmdState.palette,'Loaded VMD palette');}
+function paletteBaseName(name){return (String(name||'output').split(/[\\/]/).pop().replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'_')||'output');}
+function bindPaletteExport(buttonId,getPalette,kind,base){$(buttonId).addEventListener('click',()=>{try{const p=getPalette();if(!p)throw Error('No palette is available to export yet.');exportPalette(p,base(),kind);}catch(e){status(e.message||String(e),'bad');}});}
+
+function status(msg,cls=''){const el=$('message');el.textContent=currentMap()[msg]??msg;el.className='status '+cls;el.classList.remove('hidden')}
+function clearStatus(){$('message').classList.add('hidden')}
+function loadSource(file){
+ if(!file)return;if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=URL.createObjectURL(file);const v=$('video');
+ v.src=sourceURL;v.load();const sv=$('subtitlePreviewVideo');if(sv){sv.src=sourceURL;sv.load();sv.onloadedmetadata=()=>{updateSubtitlePreview();};}v.onloadedmetadata=()=>{const w=v.videoWidth,h=v.videoHeight,d=v.duration;v.classList.add('preview-active');$('sourceInfo').textContent=subtitleTargetActive&&loadedVmdState?`Target VMD loaded for Subtitle Studio · ${loadedVmdState.h.width} × ${loadedVmdState.h.height} · ${loadedVmdFrames.length} frames`:`${file.name} · ${w} × ${h} · ${Number.isFinite(d)?d.toFixed(2)+' seconds':'unknown duration'}`;$('sourcePreviewNote').textContent=subtitleTargetActive?'The target VMD preview is available inside Subtitle Studio.':'Preview the source video with the playback controls. Conversion uses the selected output dimensions and resize behavior.';$('width').value=Math.min(640,w);$('height').value=Math.min(480,h);$('convert').disabled=false;if($('studioConvert'))$('studioConvert').disabled=false;$('stage').textContent='Source ready.';};
+ v.onerror=()=>status('The browser could not decode this video. Try a browser-supported MP4/H.264 or WebM file.','bad');
+}
+$('source').addEventListener('change',e=>{$('sourcePanel').classList.remove('target-vmd-loaded');subtitleTargetActive=false;$('subtitleTargetLoader').classList.remove('loaded');$('subtitleTargetLoader').querySelector('label.filebtn').textContent='Choose VMD…';$('subtitleTargetLoader').querySelector('label.filebtn').classList.add('primary');$('subtitleWorkspace').classList.add('hidden');loadSource(e.target.files[0]);$('subtitleTargetInfo').textContent='No target VMD selected. Choose a VMD to open Subtitle Studio.';});
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag')});$('drop').addEventListener('dragleave',()=> $('drop').classList.remove('drag'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');$('sourcePanel').classList.remove('target-vmd-loaded');subtitleTargetActive=false;$('subtitleTargetLoader').classList.remove('loaded');$('subtitleTargetLoader').querySelector('label.filebtn').textContent='Choose VMD…';$('subtitleTargetLoader').querySelector('label.filebtn').classList.add('primary');$('subtitleWorkspace').classList.add('hidden');loadSource(e.dataTransfer.files[0]);$('subtitleTargetInfo').textContent='No target VMD selected. Choose a VMD to open Subtitle Studio.';});
+function updateAudioMode(){const separate=$('audioMode').value==='separate',stereo=$('audioChannels').value==='stereo';$('audioFileField').classList.toggle('hidden',!separate);$('fps').value=stereo?'12 FPS (ScummVM stereo)':'10 FPS (mono SCI32)';const fmt=stereo?'24 kHz stereo old-style DPCM · 12 FPS':'22.05 kHz mono raw PCM · 10 FPS';$('audioInfo').textContent=$('audioMode').value==='none'?(stereo?'The experimental stereo profile requires an audio track. Select embedded or separate audio.':'No audio selected: emits the Phantasmagoria-style silent records at 10 FPS.'):$('audioMode').value==='embedded'?`Embedded audio will be encoded as ${fmt}.`: `Choose an audio file; it will be resampled to ${fmt}.`;}
+$('audioMode').addEventListener('change',updateAudioMode);$('audioChannels').addEventListener('change',updateAudioMode);$('audioFile').addEventListener('change',e=>{$('audioFileName').textContent=e.target.files[0]?.name||'No separate audio selected.';});updateAudioMode();
+// Move the existing conversion status/results into Subtitle Studio while it is active,
+// then restore them to the main conversion panel when the user returns.
+const studioShared=['cancel','stage','progress','result','message'];
+const studioOriginalParents={};
+function enterSubtitleStudio(){
+ document.body.classList.add('studio-mode');
+ const host=$('studioStatusHost');
+ for(const id of studioShared){const el=$(id);if(!el||el.parentElement===host)continue;studioOriginalParents[id]={parent:el.parentElement,next:el.nextSibling};host.appendChild(el);}
+}
+function leaveSubtitleStudio(){
+ document.body.classList.remove('studio-mode');
+ for(const id of studioShared){const el=$(id),spot=studioOriginalParents[id];if(!el||!spot)continue;if(spot.next&&spot.next.parentNode===spot.parent)spot.parent.insertBefore(el,spot.next);else spot.parent.appendChild(el);delete studioOriginalParents[id];}
+}
+$('subtitleStudio').addEventListener('toggle',()=>{if($('subtitleStudio').open)enterSubtitleStudio();else leaveSubtitleStudio();});
+const returnToMain=()=>{$('subtitleStudio').open=false;};$('studioBack').addEventListener('click',returnToMain);$('studioBackTop').addEventListener('click',returnToMain);
+$('studioConvert').addEventListener('click',()=>{if(subtitleTargetActive&&loadedVmdFrames?.length)convert();else status('Load a target VMD before converting in Subtitle Studio.','bad');});
+function seek(v,t){return new Promise((resolve,reject)=>{if(Math.abs(v.currentTime-t)<0.0001&&v.readyState>=2){resolve();return;}let done=()=>{clean();resolve()},err=()=>{clean();reject(Error('Video seek/decode failed at '+t.toFixed(3)+' seconds.'))},clean=()=>{v.removeEventListener('seeked',done);v.removeEventListener('error',err)};v.addEventListener('seeked',done,{once:true});v.addEventListener('error',err,{once:true});v.currentTime=t;});}
+function drawScaled(v,ctx,w,h,mode){
+ ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);let sw=v.videoWidth,sh=v.videoHeight;
+ if(mode==='stretch'){ctx.drawImage(v,0,0,w,h);return;}
+ let scale=mode==='cover'?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale,dx=(w-dw)/2,dy=(h-dh)/2;
+ ctx.drawImage(v,dx,dy,dw,dh);
+}
+function sampleFrame(ctx,w,h,stride,maxTotal,out){
+ const d=ctx.getImageData(0,0,w,h).data;for(let p=0;p<w*h;p+=stride){if(out.length>=maxTotal*3)break;let q=p*4;if(d[q+3]<32)continue;out.push(d[q],d[q+1],d[q+2]);}
+}
+function buildPalette(samples){
+ const pts=[];for(let i=0;i+2<samples.length;i+=3)pts.push([samples[i],samples[i+1],samples[i+2]]);
+ if(!pts.length)return Array.from({length:256},()=>[0,0,0]);
+ let boxes=[pts];
+ while(boxes.length<256){
+  let best=-1,bestScore=-1,bestAxis=0;
+  for(let i=0;i<boxes.length;i++){let a=boxes[i];if(a.length<2)continue;let mins=[255,255,255],maxs=[0,0,0];for(let p of a)for(let c=0;c<3;c++){if(p[c]<mins[c])mins[c]=p[c];if(p[c]>maxs[c])maxs[c]=p[c];}
+   let ranges=maxs.map((x,c)=>x-mins[c]),axis=ranges.indexOf(Math.max(...ranges)),score=ranges[axis]*a.length;
+   if(score>bestScore){bestScore=score;best=i;bestAxis=axis;}
+  }
+  if(best<0)break;let box=boxes[best];box.sort((a,b)=>a[bestAxis]-b[bestAxis]);let mid=box.length>>1;boxes.splice(best,1,box.slice(0,mid),box.slice(mid));
+ }
+ let pal=boxes.map(a=>{let sum=[0,0,0];for(let p of a)for(let c=0;c<3;c++)sum[c]+=p[c];return sum.map(x=>Math.max(0,Math.min(63,Math.round((x/a.length)*63/255))));});
+ while(pal.length<256)pal.push([0,0,0]);return pal;
+}
+function buildLookup(pal){
+ const lut=new Uint8Array(32768);for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){
+  let rr=(r*255/31),gg=(g*255/31),bb=(b*255/31),best=0,dist=Infinity;
+  for(let i=0;i<256;i++){let pr=pal[i][0]*255/63,pg=pal[i][1]*255/63,pb=pal[i][2]*255/63,dr=rr-pr,dg=gg-pg,db=bb-pb,d=dr*dr+dg*dg+db*db;if(d<dist){dist=d;best=i;}}
+  lut[(r<<10)|(g<<5)|b]=best;
+ }return lut;
+}
+function quantize(ctx,w,h,lut){let d=ctx.getImageData(0,0,w,h).data,out=new Uint8Array(w*h);for(let p=0,q=0;p<out.length;p++,q+=4)out[p]=lut[((d[q]>>3)<<10)|((d[q+1]>>3)<<5)|(d[q+2]>>3)];return out;}
+function writeU16(v,o,n){v.setUint16(o,n,true)}function writeU32(v,o,n){v.setUint32(o,n,true)}
+// Sierra VMD LZ77 wrapper (mode 1): 32-bit decoded length, 0x12345678
+// marker, then LSB-first groups of eight literal/back-reference flags.
+// The 4 KiB ring starts at 0x111 with its initial history filled by 0x20.
+function encodeLZ77(data){
+ const n=data.length;if(!n)return new Uint8Array(0);
+ const chains=new Map(),out=[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255,0x34,0x12,0x78,0x56];
+ const add=(key,pos)=>{let a=chains.get(key);if(!a){a=[];chains.set(key,a);}a.push(pos);};
+ const byteAt=pos=>pos<0?0x20:data[pos];
+ const keyAt=pos=>byteAt(pos)*65536+byteAt(pos+1)*256+byteAt(pos+2);
+ for(let pos=-273;pos<0;pos++)if(pos+2<n)add(keyAt(pos),pos);
+ let i=0,addedUntil=0;
+ while(i<n){
+  while(addedUntil<i){const pos=addedUntil;if(pos+2<n)add(keyAt(pos),pos);addedUntil++;}
+  const flagPos=out.length;out.push(0);let flags=0;
+  for(let bit=0;bit<8&&i<n;bit++){
+   while(addedUntil<i){const pos=addedUntil;if(pos+2<n)add(keyAt(pos),pos);addedUntil++;}
+   let bestLen=0,bestPos=-1;
+   if(i+2<n){
+    const key=keyAt(i),candidates=chains.get(key);
+    if(candidates){
+     const maxLen=Math.min(273,n-i);
+     for(let ci=candidates.length-1;ci>=0;ci--){
+      const pos=candidates[ci];if(pos<i-4096)break;
+      let len=0;
+      while(len<maxLen&&data[i+len]===byteAt(pos+len))len++;
+      if(len>bestLen){bestLen=len;bestPos=pos;if(len===maxLen)break;}
+     }
+    }
+   }
+   if(bestLen>=3){
+    const ringPos=(273+bestPos)&4095,length=Math.min(bestLen,273);
+    const token=((Math.min(length,18)-3)<<8)|(((ringPos>>>8)&15)<<12)|(ringPos&255);
+    out.push(token&255,(token>>>8)&255);
+    if(length>=18)out.push(length-18);
+    i+=length;
+   }else{
+    flags|=1<<bit;out.push(data[i]);i++;
+   }
+  }
+  out[flagPos]=flags;
+ }
+ return new Uint8Array(out);
+}
+function decodeLZ77(src,maxSize){
+ if(src.length<8)throw Error('LZ77 payload is shorter than its header.');
+ const view=new DataView(src.buffer,src.byteOffset,src.byteLength),size=view.getUint32(0,true);
+ if(size>maxSize)throw Error(`LZ77 output ${size} exceeds the ${maxSize}-byte safety limit.`);
+ const mode1=view.getUint16(4,true)===0x1234&&view.getUint16(6,true)===0x5678;
+ const ring=new Uint8Array(4096);ring.fill(0x20);let ringPos=mode1?273:4078,srcPos=mode1?8:4,written=0,chunkCount=1,bitField=0;
+ const out=new Uint8Array(size);
+ while(written<size){
+  chunkCount--;if(chunkCount===0){chunkCount=8;if(srcPos>=src.length)throw Error('Truncated LZ77 flag byte.');bitField=src[srcPos++];}
+  if(bitField&1){
+   bitField>>>=1;if(srcPos>=src.length)throw Error('Truncated LZ77 literal.');
+   const value=src[srcPos++];out[written++]=value;ring[ringPos]=value;ringPos=(ringPos+1)&4095;
+  }else{
+   bitField>>>=1;if(srcPos+1>=src.length)throw Error('Truncated LZ77 back-reference.');
+   const token=src[srcPos]|(src[srcPos+1]<<8);srcPos+=2;
+   let length=((token&0x0f00)>>>8)+3;
+   if(mode1&&length===18){if(srcPos>=src.length)throw Error('Truncated LZ77 extended length.');length=src[srcPos++]+18;}
+   let readPos=(token&255)+((token>>>4)&0x0f00);
+   if(written+length>size)throw Error('LZ77 back-reference exceeds its declared output length.');
+   for(let k=0;k<length;k++){const value=ring[readPos];out[written++]=value;ring[ringPos]=value;ringPos=(ringPos+1)&4095;readPos=(readPos+1)&4095;}
+  }
+ }
+ if(srcPos!==src.length)throw Error('Unexpected trailing bytes in LZ77 payload.');
+ return out;
+}
+function encodeRLEFrame(frame,w,h){
+ // ScummVM method-3 layout: each row is a sequence of data packets.
+ // A data packet has a high-bit count (1..128), then 0xFF and a pair-RLE stream.
+ const out=[];
+ function encodePairs(bytes){
+  const a=[];let pos=0;
+  if(bytes.length&1){a.push(bytes[0]);pos=1;}
+  const pairs=(bytes.length-pos)>>1;let i=0;
+  while(i<pairs){
+   let run=1;while(i+run<pairs&&run<127&&bytes[pos+i*2]===bytes[pos+(i+run)*2]&&bytes[pos+i*2+1]===bytes[pos+(i+run)*2+1])run++;
+   if(run>=2){a.push(run,bytes[pos+i*2],bytes[pos+i*2+1]);i+=run;continue;}
+   const begin=i;i++;
+   while(i<pairs&&i-begin<127){let r=1;while(i+r<pairs&&r<2&&bytes[pos+i*2]===bytes[pos+(i+r)*2]&&bytes[pos+i*2+1]===bytes[pos+(i+r)*2+1])r++;if(r>=2)break;i++;}
+   const count=i-begin;a.push(0x80|count);for(let k=begin;k<i;k++)a.push(bytes[pos+k*2],bytes[pos+k*2+1]);
+  }
+  return a;
+ }
+ for(let y=0;y<h;y++){
+  const row=frame.subarray(y*w,(y+1)*w);
+  for(let x=0;x<w;){const n=Math.min(128,w-x),segment=row.subarray(x,x+n);out.push(0x80|(n-1),0xFF,...encodePairs(segment));x+=n;}
+ }
+ return new Uint8Array(out);
+}
+function decodeRLEFrame(payload,w,h){
+ const out=new Uint8Array(w*h);let p=0;
+ for(let y=0;y<h;y++){let x=0;while(x<w){if(p>=payload.length)throw Error('RLE stream ended inside a row.');let token=payload[p++];if(!(token&0x80))throw Error('Unexpected sparse/hole packet in full-frame RLE.');let count=Math.min((token&0x7f)+1,w-x);if(payload[p++]!==0xff)throw Error('Invalid RLE escape marker.');let remaining=count;if(remaining&1){if(p>=payload.length)throw Error('Truncated odd RLE pixel.');out[y*w+x++]=payload[p++];remaining--;}
+   let pairs=remaining>>1;while(pairs>0){if(p>=payload.length)throw Error('Truncated RLE pair command.');let cmd=payload[p++],n=cmd&0x7f;if(!n||n>pairs)throw Error('Invalid RLE pair count.');if(cmd&0x80){if(p+n*2>payload.length)throw Error('Truncated RLE literal pairs.');for(let k=0;k<n*2;k++)out[y*w+x++]=payload[p++];}else{if(p+2>payload.length)throw Error('Truncated RLE repeated pair.');let a=payload[p++],b=payload[p++];for(let k=0;k<n;k++){out[y*w+x++]=a;out[y*w+x++]=b;}}pairs-=n;}
+  }}if(p!==payload.length)throw Error('Unexpected trailing bytes in RLE frame.');return out;
+}
+
+function encodeSparseFrame(frame,previous,w,h){
+ // Method 1 sparse blocks: each row is a sequence of hole or data packets.
+ // Hole token 0..127 skips 1..128 pixels; data token 0x80..0xFF
+ // copies 1..128 following pixels into the existing surface.
+ const out=[];
+ for(let y=0;y<h;y++){
+  const row=y*w;let x=0;
+  while(x<w){
+   const changed=frame[row+x]!==previous[row+x];
+   let count=1;
+   while(x+count<w && count<128 &&
+         (frame[row+x+count]!==previous[row+x+count])===changed) count++;
+   if(changed){
+    out.push(0x80|(count-1));
+    for(let k=0;k<count;k++)out.push(frame[row+x+k]);
+   }else{
+    out.push(count-1);
+   }
+   x+=count;
+  }
+ }
+ return new Uint8Array(out);
+}
+function decodeSparseFrame(payload,previous,w,h){
+ const out=new Uint8Array(previous);let p=0;
+ for(let y=0;y<h;y++){
+  let x=0,row=y*w;
+  while(x<w){
+   if(p>=payload.length)throw Error('Sparse stream ended inside a row.');
+   const token=payload[p++];
+   if(token&0x80){
+    const count=Math.min((token&0x7f)+1,w-x);
+    if(p+count>payload.length)throw Error('Truncated sparse data run.');
+    out.set(payload.subarray(p,p+count),row+x);
+    p+=count;x+=count;
+   }else{
+    const count=Math.min(token+1,w-x);
+    x+=count;
+   }
+  }
+ }
+ if(p!==payload.length)throw Error('Unexpected trailing bytes in sparse frame.');
+ return out;
+}
+function makeVideoPart(payload,method,w,h){
+ return {
+  type:2,field1:0,payload,
+  left:0,top:0,right:w-1,bottom:h-1,
+  // Official Phantasmagoria records use 0x01 for raw deltas and 0x81
+  // for LZ-wrapped deltas. Full-frame records use 0x80.
+  field14:method===1?((payload[0]&0x80)?0x81:0x01):0x80,flags:0
+ };
+}
+function makeReservedPart(){ return {type:0,field1:0,payload:new Uint8Array(0)}; }
+function makeAudioPart(payload,flags){ return {type:1,field1:0,payload,flags}; }
+const VMD_DPCM_TABLE=[
+ 0x0000,0x0008,0x0010,0x0020,0x0030,0x0040,0x0050,0x0060,0x0070,0x0080,
+ 0x0090,0x00A0,0x00B0,0x00C0,0x00D0,0x00E0,0x00F0,0x0100,0x0110,0x0120,
+ 0x0130,0x0140,0x0150,0x0160,0x0170,0x0180,0x0190,0x01A0,0x01B0,0x01C0,
+ 0x01D0,0x01E0,0x01F0,0x0200,0x0208,0x0210,0x0218,0x0220,0x0228,0x0230,
+ 0x0238,0x0240,0x0248,0x0250,0x0258,0x0260,0x0268,0x0270,0x0278,0x0280,
+ 0x0288,0x0290,0x0298,0x02A0,0x02A8,0x02B0,0x02B8,0x02C0,0x02C8,0x02D0,
+ 0x02D8,0x02E0,0x02E8,0x02F0,0x02F8,0x0300,0x0308,0x0310,0x0318,0x0320,
+ 0x0328,0x0330,0x0338,0x0340,0x0348,0x0350,0x0358,0x0360,0x0368,0x0370,
+ 0x0378,0x0380,0x0388,0x0390,0x0398,0x03A0,0x03A8,0x03B0,0x03B8,0x03C0,
+ 0x03C8,0x03D0,0x03D8,0x03E0,0x03E8,0x03F0,0x03F8,0x0400,0x0440,0x0480,
+ 0x04C0,0x0500,0x0540,0x0580,0x05C0,0x0600,0x0640,0x0680,0x06C0,0x0700,
+ 0x0740,0x0780,0x07C0,0x0800,0x0900,0x0A00,0x0B00,0x0C00,0x0D00,0x0E00,
+ 0x0F00,0x1000,0x1400,0x1800,0x1C00,0x2000,0x3000,0x4000
+];
+const VMD_DPCM_CODES=Array.from({length:256},(_,code)=>({code,delta:VMD_DPCM_TABLE[code&127]*(code&128?-1:1)})).sort((a,b)=>a.delta-b.delta||a.code-b.code);
+function encodeOldStereoDPCM(left,right,appendSilenceSamples=0){
+ if(left.length!==right.length)throw Error('Stereo audio channels have different sample counts.');
+ if(!left.length)throw Error('Stereo audio is empty.');
+ // Old-style VMD stereo has no stored predictor words. ScummVM initializes
+ // both channel predictors to zero and carries them continuously across slices.
+ // Each stereo sample-frame is exactly two interleaved DPCM bytes (L, R).
+ const out=new Uint8Array((left.length+appendSilenceSamples)*2);let predictors=[0,0],p=0;
+ for(let i=0;i<left.length+appendSilenceSamples;i++)for(let ch=0;ch<2;ch++){
+  const target=i<left.length?(ch===0?left[i]:right[i]):0,pred=predictors[ch];let diff=target-pred;
+  if(diff>32767)diff-=65536;else if(diff< -32768)diff+=65536;
+  let lo=0,hi=VMD_DPCM_CODES.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(VMD_DPCM_CODES[mid].delta<diff)lo=mid+1;else hi=mid;}
+  let pick=lo;if(pick>0&&Math.abs(VMD_DPCM_CODES[pick-1].delta-diff)<=Math.abs(VMD_DPCM_CODES[pick].delta-diff))pick--;
+  const chosen=VMD_DPCM_CODES[pick];out[p++]=chosen.code;
+  let value=(pred+chosen.delta)&65535;if(value&32768)value-=65536;predictors[ch]=value;
+ }
+ if(p!==out.length)throw Error('Internal stereo DPCM byte count mismatch.');
+ return out;
+}
+function decodeOldStereoDPCM(bytes){
+ if(bytes.length%2)throw Error('Old-style stereo DPCM data has an odd byte count.');
+ const out=new Int16Array(bytes.length);let predictors=[0,0];
+ for(let i=0;i<bytes.length;i++){
+  const ch=i&1,code=bytes[i],delta=VMD_DPCM_TABLE[code&127]*(code&128?-1:1);
+  let value=(predictors[ch]+delta)&65535;if(value&32768)value-=65536;
+  predictors[ch]=value;out[i]=value;
+ }
+ return out;
+}
+function softenAudioEdges16(audio){
+ const ramp=Math.min(120,Math.floor(audio.left.length/2));
+ for(let i=0;i<ramp;i++){
+  const gain=(i+1)/ramp,j=audio.left.length-1-i;
+  audio.left[i]=Math.round(audio.left[i]*gain);audio.right[i]=Math.round(audio.right[i]*gain);
+  audio.left[j]=Math.round(audio.left[j]*gain);audio.right[j]=Math.round(audio.right[j]*gain);
+ }
+ return audio;
+}
+function measureAudio(samples,stereo=false){
+ if(!samples)return null;
+ let count=0,clipped=0,sumSq=0,peak=0;
+ function add(value,fullScale){const a=Math.abs(value)/fullScale;peak=Math.max(peak,a);if(a>=0.999)clipped++;sumSq+=a*a;count++;}
+ if(stereo){for(let i=0;i<samples.left.length;i++){add(samples.left[i],32768);add(samples.right[i],32768);}}
+ else{for(let i=0;i<samples.length;i++)add(samples[i]-128,127);}
+ const rms=count?Math.sqrt(sumSq/count):0;
+ const db=x=>x>0?(20*Math.log10(x)).toFixed(1)+' dBFS':'−∞ dBFS';
+ return {peak:db(peak),rms:db(rms),clippedPct:count?(100*clipped/count):0,clipped,count};
+}
+function assembleVMD(w,h,palette,frames,method,audioSamples,stereoAudio=false){
+ const n=frames.length,hasAudio=!!audioSamples,blocks=[];let maxUnpackedVideoPart=0;
+ const sliceBytes=stereoAudio?STEREO_SLICE_BYTES:AUDIO_SAMPLES_PER_FRAME;
+ const sourceAudioFrames=hasAudio?(stereoAudio?n:audioSamples.length/sliceBytes-AUDIO_PREROLL_SLICES):n;
+ if(hasAudio){
+  const expected=stereoAudio?(n+14)*sliceBytes:sourceAudioFrames*sliceBytes+AUDIO_PREROLL_SLICES*sliceBytes;
+  if(!Number.isInteger(sourceAudioFrames)||sourceAudioFrames<1||audioSamples.length!==expected)throw Error(`Audio byte count does not match the expected ${expected} bytes.`);
+ }
+ for(let i=0;i<n;i++){
+  let frameMethod,encoded;
+  if(method===1 && i===0){frameMethod=2;encoded=frames[i];}
+  else if(method===1){frameMethod=1;encoded=encodeSparseFrame(frames[i],frames[i-1],w,h);}
+  else if(method===3){frameMethod=3;encoded=encodeRLEFrame(frames[i],w,h);}
+  else{frameMethod=2;encoded=frames[i];}
+  maxUnpackedVideoPart=Math.max(maxUnpackedVideoPart,encoded.length);
+  const compressed=encodeLZ77(encoded),useLZ=compressed.length<encoded.length;
+  const videoPayload=new Uint8Array((useLZ?compressed.length:encoded.length)+1);
+  videoPayload[0]=frameMethod|(useLZ?0x80:0);
+  videoPayload.set(useLZ?compressed:encoded,1);
+  const videoPart=makeVideoPart(videoPayload,frameMethod,w,h);
+  if(hasAudio&&stereoAudio){
+   let audioPayload,audioFlags;
+   if(i===0){
+    // ScummVM old-style stereo primes a 16-slice queue with 15 slices.
+    // At 24 kHz / 4,000 bytes per slice, all 60,000 bytes fit in this
+    // initial record; unlike Lighthouse's 4,410-byte slices, no 64 KiB
+    // overflow region is needed.
+    audioPayload=new Uint8Array(4+STEREO_STARTUP_SLICES*sliceBytes);
+    new DataView(audioPayload.buffer).setUint32(0,0,true);
+    audioPayload.set(audioSamples.subarray(0,STEREO_STARTUP_SLICES*sliceBytes),4);
+    audioFlags=2;
+   }else{
+    // The first 15 slices are queued in frame zero; each later video frame
+    // appends the next slice, maintaining the audio/video clock at 12 Hz.
+    const sliceIndex=STEREO_STARTUP_SLICES-1+i,start=sliceIndex*sliceBytes;
+    audioPayload=audioSamples.slice(start,start+sliceBytes);
+    audioFlags=1;
+   }
+   const audioPart=makeAudioPart(audioPayload,audioFlags);
+   // Official Lighthouse old-style stereo stores video first, audio second.
+   blocks.push({parts:[videoPart,audioPart]});
+  }else if(hasAudio){
+   let audioPayload,audioFlags;
+   if(i===0){
+    // Original Phantasmagoria mono layout: the first record primes the
+    // 29-slice queue with 28 raw PCM slices behind a zero sound mask.
+    const initialBytes=(AUDIO_PREROLL_SLICES+1)*sliceBytes;
+    audioPayload=new Uint8Array(4+initialBytes);
+    new DataView(audioPayload.buffer).setUint32(0,0,true);
+    audioPayload.set(audioSamples.subarray(0,initialBytes),4);
+    audioFlags=2;
+   }else{
+    const sliceIndex=AUDIO_PREROLL_SLICES+i;
+    const start=sliceIndex*sliceBytes;
+    audioPayload=audioSamples.slice(start,start+sliceBytes);
+    audioFlags=1;
+   }
+   const audioPart=makeAudioPart(audioPayload,audioFlags);
+   // Sierra VMD block order: video first, audio second.
+   blocks.push({parts:[videoPart,audioPart]});
+  }else{
+   // Phantasmagoria/SCI32 silent layout, copied from official silent
+   // Phantasmagoria blocks: initial type-1 record (flag 2, four-byte
+   // 0x0fffffff mask), followed by empty type-1 records (flag 3).
+   const silencePart=i===0
+    ?makeAudioPart(new Uint8Array([0xff,0xff,0xff,0x0f]),2)
+    :makeAudioPart(new Uint8Array(0),3);
+   blocks.push({parts:[videoPart,silencePart]});
+  }
+ }
+ const audioMeta=hasAudio
+  ?{rate:stereoAudio?STEREO_RATE:AUDIO_RATE,sliceSize:sliceBytes,slicesCount:stereoAudio?16:29,flags:stereoAudio?0x8001:1}
+  :{rate:22050,sliceSize:2205,slicesCount:29,flags:1};
+ return assembleVMDBlocks(w,h,palette,blocks,2,audioMeta,Math.max(w*h+1,maxUnpackedVideoPart+1));
+}
+function assembleVMDBlocks(w,h,palette,blocks,partsPerFrame,audioMeta=null,unpackBufferSize=w*h+1){
+ const n=blocks.length;
+ if(!n||n>65535||w>65535||h>65535)throw Error('Output exceeds VMD field limits.');
+ if(!Number.isInteger(partsPerFrame)||partsPerFrame<1||partsPerFrame>255)throw Error('Invalid parts-per-frame count.');
+ const payloadSizes=[];
+ let dataBytes=0,maxVideoPart=0;
+ for(let i=0;i<n;i++){
+  const parts=blocks[i].parts;
+  if(!Array.isArray(parts)||parts.length!==partsPerFrame)throw Error(`Block ${i+1} must contain exactly ${partsPerFrame} parts.`);
+  let blockSize=0;
+  for(const part of parts){
+   const payload=part.payload||new Uint8Array(0);
+   if(!(payload instanceof Uint8Array))throw Error('VMD part payload must be a Uint8Array.');
+   if(payload.length>0xffffffff)throw Error('VMD part exceeds 32-bit size limit.');
+   blockSize+=payload.length;
+   if(part.type===2)maxVideoPart=Math.max(maxVideoPart,payload.length);
+  }
+  payloadSizes.push(blockSize);dataBytes+=blockSize;
+ }
+ const toc=816+dataBytes,offsetTableSize=n*6,partTable=toc+offsetTableSize;
+ const total=partTable+n*partsPerFrame*16;
+ if(total>0xffffffff)throw Error('Output exceeds VMD field limits.');
+ // Official Sierra files set the data-load buffer to the largest VIDEO
+ // part (audio parts can be larger and must not affect this field).
+ // The unpack buffer covers the largest decoded video part plus a sentinel.
+ const dataLoadBufferSize=maxVideoPart;
+ if(maxVideoPart>=2097152)throw Error('Encoded video part exceeds the supported VMD buffer limit.');
+ const out=new Uint8Array(total),v=new DataView(out.buffer);
+ writeU16(v,0,814);writeU16(v,2,0);writeU16(v,4,1);writeU16(v,6,n);
+ writeU16(v,8,0);writeU16(v,10,0);writeU16(v,12,w);writeU16(v,14,h);
+ const baseHeaderFlags=audioMeta?((audioMeta.flags&0x8000)?0x0081:0x4281):0x4081;
+ writeU16(v,16,baseHeaderFlags|(audioMeta?0x1000:0));writeU16(v,18,partsPerFrame);writeU32(v,20,816);writeU32(v,24,0);
+ for(let i=0;i<256;i++)for(let c=0;c<3;c++)out[28+i*3+c]=palette[i][c];
+ writeU32(v,796,dataLoadBufferSize);writeU32(v,800,unpackBufferSize);
+ // Old-format VMD audio header: rate, slice byte count, slice count, and flags.
+ // Header flags retain the common Sierra 0x0081 bits; mono Phantasmagoria-style
+ // files also retain 0x4000, while Lighthouse old-stereo files use 0x0081.
+ // Mono: positive 2,205-byte raw PCM slices, flags 1. Old stereo: positive
+ // 2,000-byte interleaved DPCM slices, flags 0x8000; predictors start at zero.
+ writeU16(v,804,audioMeta?.rate||0);writeU16(v,806,audioMeta?.sliceSize||0);writeU16(v,808,audioMeta?.slicesCount||0);writeU16(v,810,audioMeta?.flags||0);
+ writeU32(v,812,toc);
+ let dataPos=816;
+ for(let i=0;i<n;i++){
+  const block=blocks[i],offsetEntry=toc+i*6;
+  writeU16(v,offsetEntry,0);writeU32(v,offsetEntry+2,dataPos);
+  for(let j=0;j<partsPerFrame;j++){
+   const part=block.parts[j],payload=part.payload||new Uint8Array(0);
+   const rec=partTable+(i*partsPerFrame+j)*16;
+   out[rec]=part.type;out[rec+1]=part.field1||0;writeU32(v,rec+2,payload.length);
+   if(part.type===2){
+    writeU16(v,rec+6,part.left||0);writeU16(v,rec+8,part.top||0);
+    writeU16(v,rec+10,part.right||0);writeU16(v,rec+12,part.bottom||0);
+    out[rec+14]=part.field14||0;out[rec+15]=part.flags||0;
+   }else if(part.type===1){
+    out[rec+6]=part.flags||0;
+   }else{
+    // Separator and future generic parts have zeroed metadata.
+    out.fill(0,rec+6,rec+16);
+   }
+   out.set(payload,dataPos);dataPos+=payload.length;
+  }
+ }
+ if(dataPos!==toc)throw Error('Internal VMD block-data size mismatch.');
+ return out;
+}
+function validateVMD(buf,w,h,n,method,frames,hasAudio,expectedAudio=null,stereoAudio=false){
+ const v=new DataView(buf.buffer,buf.byteOffset,buf.byteLength),u16=o=>v.getUint16(o,true),u32=o=>v.getUint32(o,true);
+ const partsPerFrame=u16(18),audioRate=u16(804),sliceSize=u16(806),slicesCount=u16(808),audioFlags=u16(810);
+ const sliceBytes=stereoAudio?STEREO_SLICE_BYTES:AUDIO_SAMPLES_PER_FRAME;
+ const sourceAudioFrames=expectedAudio?(stereoAudio?n:expectedAudio.length/sliceBytes-AUDIO_PREROLL_SLICES):n;
+ if(buf.length<816||u16(0)!==814||u16(6)!==n||partsPerFrame!==2||u16(12)!==w||u16(14)!==h)throw Error('Header validation failed.');
+ if(u32(800)<w*h+1)throw Error('Sierra video unpack-buffer header is smaller than the pixel buffer.');
+ const expectedHeaderFlags=stereoAudio?0x1081:0x5281;
+ if(u16(16)!==expectedHeaderFlags)throw Error(`Unexpected Sierra VMD header flags: 0x${u16(16).toString(16)}.`);
+ if(hasAudio){
+  const expectedSlices=stereoAudio?16:29,expectedFlags=stereoAudio?0x8001:1,expectedRate=stereoAudio?STEREO_RATE:AUDIO_RATE;
+  if((u16(16)&0x1000)===0||audioRate!==expectedRate||sliceSize!==sliceBytes||slicesCount!==expectedSlices||audioFlags!==expectedFlags)throw Error('Audio header metadata or sound-present flag validation failed.');
+ }else if((u16(16)&0x1000)===0||audioRate!==22050||sliceSize!==2205||slicesCount!==29||audioFlags!==1)throw Error('Silent Phantasmagoria audio metadata does not match the official SCI32 layout.');
+ const toc=u32(812),pt=toc+n*6,expectedEnd=pt+n*partsPerFrame*16;
+ if(expectedEnd!==buf.length)throw Error('Block/part table sizes do not match file length.');
+ let previous=null,totalParts=0,totalVideo=0,totalCompressedVideo=0,totalRawVideo=0,totalSeparators=0,totalAudio=0,audioSamplesValidated=0,maxVideoPart=0,maxUnpackedVideoPart=0;
+ for(let i=0;i<n;i++){
+  const off=u32(toc+i*6+2),next=i+1<n?u32(toc+(i+1)*6+2):toc;
+  if(off<816||next<off||next>toc)throw Error(`Block ${i+1} data span invalid.`);
+  let dataPos=off,videoPayload=null,audioPayload=null,audioFlagsForFrame=null;
+  for(let j=0;j<partsPerFrame;j++){
+   const rec=pt+(i*partsPerFrame+j)*16,type=buf[rec],partSize=u32(rec+2);
+   if(dataPos+partSize>next)throw Error(`Block ${i+1}, part ${j+1} exceeds its data span.`);
+   const payload=buf.subarray(dataPos,dataPos+partSize);
+   if(type===1 && !hasAudio){
+    audioFlagsForFrame=buf[rec+6];audioPayload=payload;totalAudio++;
+    if(i===0){
+     if(audioFlagsForFrame!==2||partSize!==4||payload[0]!==0xff||payload[1]!==0xff||payload[2]!==0xff||payload[3]!==0x0f)throw Error('Initial silent Phantasmagoria audio record does not match the official 4-byte mask.');
+    }else if(audioFlagsForFrame!==3||partSize!==0)throw Error(`Silent Phantasmagoria audio record ${i+1} must be empty with flag 3.`);
+   }else if(hasAudio && type===1){
+    audioFlagsForFrame=buf[rec+6];audioPayload=payload;totalAudio++;
+    if(stereoAudio){
+     if(i===0){
+      const expectedSize=4+STEREO_STARTUP_SLICES*sliceBytes;
+      if(audioFlagsForFrame!==2||partSize!==expectedSize)throw Error('Initial 12 FPS stereo buffer must contain the 15 complete 4,000-byte slices.');
+      if(new DataView(payload.buffer,payload.byteOffset,4).getUint32(0,true)!==0)throw Error('Initial stereo sound mask must be zero (15 populated slices).');
+      const pcm=payload.subarray(4),expected=expectedAudio?.subarray(0,STEREO_STARTUP_SLICES*sliceBytes);
+      if(expected){for(let k=0;k<pcm.length;k++)if(pcm[k]!==expected[k])throw Error(`Initial stereo audio mismatch at byte ${k}.`);audioSamplesValidated+=pcm.length;}
+     }else{
+      if(audioFlagsForFrame!==1||partSize!==sliceBytes)throw Error(`Stereo audio slice ${i+1} must be a full ${sliceBytes}-byte flag-1 record.`);
+      const sliceIndex=STEREO_STARTUP_SLICES-1+i,expected=expectedAudio?.subarray(sliceIndex*sliceBytes,(sliceIndex+1)*sliceBytes);
+      if(expected){for(let k=0;k<payload.length;k++)if(payload[k]!==expected[k])throw Error(`Stereo audio mismatch in frame ${i+1} at byte ${k}.`);audioSamplesValidated+=payload.length;}
+     }
+    }else{
+     if(i>=sourceAudioFrames){
+      if(audioFlagsForFrame!==3||partSize!==0)throw Error(`Terminal audio record ${i+1} must be empty with flag 3.`);
+     }else{
+      const initialBytes=(AUDIO_PREROLL_SLICES+1)*sliceBytes;
+      const expectedSize=i===0?4+initialBytes:sliceBytes,expectedFlags=i===0?2:1;
+      if(audioFlagsForFrame!==expectedFlags||partSize!==expectedSize)throw Error(`Audio slice ${i+1} has an invalid flag or size.`);
+      if(i===0&&new DataView(payload.buffer,payload.byteOffset,4).getUint32(0,true)!==0)throw Error('Initial audio slice mask is invalid.');
+      const pcm=i===0?payload.subarray(4):payload,offset=i===0?0:(AUDIO_PREROLL_SLICES+i)*sliceBytes,expected=expectedAudio?.subarray(offset,offset+pcm.length);
+      if(expected){for(let k=0;k<pcm.length;k++)if(pcm[k]!==expected[k])throw Error(`Audio payload mismatch in frame ${i+1} at byte ${k}.`);audioSamplesValidated+=pcm.length;}
+     }
+    }
+   }else if(type===2){videoPayload=payload;totalVideo++;if(payload.length&&(payload[0]&0x80))totalCompressedVideo++;else totalRawVideo++;maxVideoPart=Math.max(maxVideoPart,partSize);}
+   else if(type===0&&partSize===0)totalSeparators++;
+   else throw Error(`Block ${i+1}, part ${j+1} has an unsupported part type.`);
+   dataPos+=partSize;totalParts++;
+  }
+  if(dataPos!==next)throw Error(`Block ${i+1} part lengths do not match its data span.`);
+  const firstType=buf[pt+i*partsPerFrame*16];
+  if(firstType!==2)throw Error(`Block ${i+1} must begin with its video record.`);
+  {
+   const secondType=buf[pt+(i*partsPerFrame+1)*16];
+   if(secondType!==1)throw Error(`Block ${i+1} must store its audio record after video.`);
+   if(!audioPayload)throw Error(`Block ${i+1} is missing its audio record.`);
+  }
+  if(!videoPayload||videoPayload.length<1)throw Error(`Block ${i+1} video payload is empty.`);
+  const videoRecord=pt+i*partsPerFrame*16;
+  const outerMethod=videoPayload[0],actualMethod=outerMethod&0x7f;
+  let payload=videoPayload.subarray(1);
+  if(outerMethod&0x80)payload=decodeLZ77(payload,Math.max(w*h+1000,u32(800)));
+  maxUnpackedVideoPart=Math.max(maxUnpackedVideoPart,payload.length);
+  const expectedFrameInfo=actualMethod===1?((outerMethod&0x80)?0x81:0x01):0x80;
+  if(buf[videoRecord+14]!==expectedFrameInfo)throw Error(`Frame ${i+1} has an invalid Sierra frame-info marker.`);
+  let decoded;
+  if(method===1){
+   if(i===0){if(actualMethod!==2)throw Error('Delta stream must begin with a full method-2 frame.');decoded=payload;}
+   else{if(actualMethod!==1)throw Error(`Frame ${i+1} is not method-1 sparse encoded.`);decoded=decodeSparseFrame(payload,previous,w,h);}
+  }else{if(actualMethod!==method)throw Error(`Frame ${i+1} method mismatch.`);decoded=method===3?decodeRLEFrame(payload,w,h):payload;}
+  if(decoded.length!==w*h)throw Error(`Frame ${i+1} decoded size mismatch.`);
+  if(frames){for(let j=0;j<decoded.length;j++)if(decoded[j]!==frames[i][j])throw Error(`Frame ${i+1} round-trip mismatch at pixel ${j}.`);}
+  previous=decoded;
+ }
+ if(u32(796)!==maxVideoPart)throw Error('Video data-load buffer header does not match the largest video part.');
+ if(u32(800)!==Math.max(w*h+1,maxUnpackedVideoPart+1))throw Error('Video unpack-buffer header does not match the largest decoded video part.');
+ if(expectedAudio&&audioSamplesValidated!==expectedAudio.length)throw Error(`Audio round-trip length mismatch: validated ${audioSamplesValidated} of ${expectedAudio.length} bytes.`);
+ if(expectedAudio&&stereoAudio){const decoded=decodeOldStereoDPCM(expectedAudio);if(decoded.length!==expectedAudio.length)throw Error('Stereo DPCM decoded sample count mismatch.');}
+ return {toc,offsetTable:toc,partTable:pt,totalBytes:buf.length,partsPerFrame,totalParts,totalVideo,totalCompressedVideo,totalRawVideo,totalAudio,totalSeparators,audioRate,sliceSize,audioSamplesValidated,stereoAudio};
+}
+function mp4Boxes(view,start,end){
+ const out=[];let p=start;
+ while(p+8<=end){let size=view.getUint32(p),type=String.fromCharCode(view.getUint8(p+4),view.getUint8(p+5),view.getUint8(p+6),view.getUint8(p+7)),header=8;
+  if(size===1){if(p+16>end)break;const big=view.getBigUint64(p+8);if(big>BigInt(Number.MAX_SAFE_INTEGER))throw Error('MP4 box is too large for this browser.');size=Number(big);header=16;}
+  else if(size===0)size=end-p;
+  if(size<header||p+size>end)break;
+  out.push({type,start:p,data:p+header,end:p+size,size,header});p+=size;
+ }
+ return out;
+}
+function mp4Child(boxes,type){return boxes.find(b=>b.type===type)||null;}
+function mp4Descriptor(data,start,end,wanted){
+ let p=start;
+ while(p<end){const tag=data[p++];let len=0,b=0,count=0;do{if(p>=end||count++>3)return null;b=data[p++];len=(len<<7)|(b&127);}while(b&128);
+  if(p+len>end)return null;const a=p,z=p+len;
+  if(tag===wanted)return data.subarray(a,z);
+  let nested=a;
+  if(tag===3){if(z-a<3){p=z;continue;}const flags=data[a+2];nested=a+3;if(flags&0x80)nested+=2;if(flags&0x40){if(nested>=z){p=z;continue;}nested+=1+data[nested];}if(flags&0x20)nested+=2;}
+  else if(tag===4)nested=a+13;
+  else if(tag!==5&&tag!==6){p=z;continue;}
+  if(nested<z){const found=mp4Descriptor(data,nested,z,wanted);if(found)return found;}
+  p=z;
+ }
+ return null;
+}
+function parseAACMP4(buffer){
+ const data=new Uint8Array(buffer),view=new DataView(buffer),top=mp4Boxes(view,0,buffer.byteLength);
+ const moov=mp4Child(top,'moov');if(!moov)throw Error('No MP4 movie metadata (moov box) was found.');
+ const moovChildren=mp4Boxes(view,moov.data,moov.end),mvhd=mp4Child(moovChildren,'mvhd');let movieTimescale=0;if(mvhd){const mv=data[mvhd.data];movieTimescale=view.getUint32(mvhd.data+(mv===1?20:12));}
+ const tracks=[];
+ for(const trak of moovChildren.filter(b=>b.type==='trak')){
+  const tb=mp4Boxes(view,trak.data,trak.end),tkhd=mp4Child(tb,'tkhd'),mdia=mp4Child(tb,'mdia');if(!tkhd||!mdia)continue;
+  const tkver=data[tkhd.data],trackId=view.getUint32(tkhd.data+(tkver===1?20:12));
+  const mb=mp4Boxes(view,mdia.data,mdia.end),hdlr=mp4Child(mb,'hdlr');if(!hdlr)continue;
+  const handler=String.fromCharCode(...data.subarray(hdlr.data+8,hdlr.data+12));
+  const mdhd=mp4Child(mb,'mdhd'),minf=mp4Child(mb,'minf');if(!mdhd||!minf)continue;
+  const mdver=data[mdhd.data],timescale=view.getUint32(mdhd.data+(mdver===1?20:12)),sb=mp4Boxes(view,minf.data,minf.end),stbl=mp4Child(sb,'stbl');if(!stbl)continue;
+  const st=mp4Boxes(view,stbl.data,stbl.end),stsd=mp4Child(st,'stsd');if(!stsd)continue;
+  const entryCount=view.getUint32(stsd.data+4);if(!entryCount)continue;let ep=stsd.data+8;const esize=view.getUint32(ep),etype=String.fromCharCode(...data.subarray(ep+4,ep+8));
+  if(handler!=='soun'||etype!=='mp4a'||esize<36||ep+esize>stsd.end)continue;
+  const channels=view.getUint16(ep+24),sampleRate=Math.round(view.getUint32(ep+32)/65536),eb=mp4Boxes(view,ep+36,ep+esize),esds=mp4Child(eb,'esds');if(!esds)continue;
+  const asc=mp4Descriptor(data,esds.data+4,esds.end,5);if(!asc||asc.length<2)continue;
+  const obj=(asc[0]>>3)&31,aot=obj===31?32+((asc[0]&7)<<3)+(asc[1]>>5):obj;
+  tracks.push({trackId,timescale,channels,sampleRate,codec:`mp4a.40.${aot}`,asc:asc.slice(),tb,st,trak});
+ }
+ if(!tracks.length)throw Error('No supported AAC (mp4a) audio track was found in this MP4.');
+ const fragments=top.filter(b=>b.type==='moof');
+ if(fragments.length){
+  const trexDefaults=new Map(),mvex=mp4Child(moovChildren,'mvex');
+  if(mvex)for(const box of mp4Boxes(view,mvex.data,mvex.end))if(box.type==='trex'){const id=view.getUint32(box.data+4);trexDefaults.set(id,{duration:view.getUint32(box.data+12),size:view.getUint32(box.data+16),flags:view.getUint32(box.data+20)});}
+  const samples=[];
+  for(const moof of fragments){
+   const children=mp4Boxes(view,moof.data,moof.end);
+   for(const traf of children.filter(b=>b.type==='traf')){
+    const parts=mp4Boxes(view,traf.data,traf.end),tfhd=mp4Child(parts,'tfhd'),tfdt=mp4Child(parts,'tfdt');if(!tfhd)continue;
+    const vf=view.getUint32(tfhd.data),flags=vf&0xffffff,trackId=view.getUint32(tfhd.data+4),track=tracks.find(t=>t.trackId===trackId);if(!track)continue;
+    let q=tfhd.data+8,base=moof.start,defaultDuration=0,defaultSize=0;
+    if(flags&0x000001){base=Number(view.getBigUint64(q));q+=8;}
+    if(flags&0x000002)q+=4;
+    if(flags&0x000008){defaultDuration=view.getUint32(q);q+=4;}
+    if(flags&0x000010){defaultSize=view.getUint32(q);q+=4;}
+    if(flags&0x000020)q+=4;
+    const trex=trexDefaults.get(trackId)||{};defaultDuration ||= trex.duration||0;defaultSize ||= trex.size||0;
+    let decodeTime=0;if(tfdt){decodeTime=data[tfdt.data]===1?Number(view.getBigUint64(tfdt.data+4)):view.getUint32(tfdt.data+4);}
+    for(const trun of parts.filter(b=>b.type==='trun')){
+     const tv=view.getUint32(trun.data),tf=tv&0xffffff,count=view.getUint32(trun.data+4);let r=trun.data+8,offset=base;
+     if(tf&0x000001){offset=base+view.getInt32(r);r+=4;}
+     if(tf&0x000004)r+=4;
+     for(let i=0;i<count;i++){
+      let duration=defaultDuration,size=defaultSize;
+      if(tf&0x000100){duration=view.getUint32(r);r+=4;}
+      if(tf&0x000200){size=view.getUint32(r);r+=4;}
+      if(tf&0x000400)r+=4;
+      if(tf&0x000800)r+=4;
+      if(!duration||!size)throw Error('Fragmented MP4 audio sample is missing its duration or size.');
+      samples.push({offset,size,duration,time:decodeTime});offset+=size;decodeTime+=duration;
+     }
+    }
+   }
+  }
+  if(!samples.length)throw Error('No AAC audio samples were found in the MP4 fragments.');
+  samples.sort((a,b)=>a.time-b.time);
+  const chosen=tracks[0],sizes=samples.map(x=>x.size),offsets=samples.map(x=>x.offset),durations=samples.map(x=>x.duration);
+  for(let i=0;i<samples.length;i++)if(offsets[i]<0||offsets[i]+sizes[i]>data.length)throw Error('A fragmented MP4 audio packet points outside the source file.');
+  return {data,...chosen,sizes,offsets,durations,mediaTime:0,emptyEditSeconds:0};
+ }
+ const chosenTrack=tracks[0],{tb,st,timescale}=chosenTrack;
+ const stsd=mp4Child(st,'stsd'),stts=mp4Child(st,'stts'),stsc=mp4Child(st,'stsc'),stsz=mp4Child(st,'stsz'),stco=mp4Child(st,'stco')||mp4Child(st,'co64');
+ if(!stts||!stsc||!stsz||!stco)throw Error('The MP4 AAC sample tables are incomplete.');
+ const readEntries=(box,wide=false)=>{const n=view.getUint32(box.data+4),arr=[];let p=box.data+8;for(let i=0;i<n;i++){arr.push(wide?Number(view.getBigUint64(p)):view.getUint32(p));p+=wide?8:4;}return arr;};
+ const sampleCount=view.getUint32(stsz.data+8),fixedSize=view.getUint32(stsz.data+4),sizes=[];if(fixedSize){for(let i=0;i<sampleCount;i++)sizes.push(fixedSize);}else{let p=stsz.data+12;for(let i=0;i<sampleCount;i++,p+=4)sizes.push(view.getUint32(p));}
+ const chunkOffsets=readEntries(stco,stco.type==='co64'),scCount=view.getUint32(stsc.data+4),sc=[];let p=stsc.data+8;for(let i=0;i<scCount;i++,p+=12)sc.push({first:view.getUint32(p),per:view.getUint32(p+4)});
+ const offsets=new Array(sampleCount);let si=0;for(let ci=0;ci<chunkOffsets.length;ci++){const chunk=ci+1;let entry=sc[0];for(const e of sc){if(e.first<=chunk)entry=e;else break;}if(!entry)throw Error('Invalid MP4 sample-to-chunk table.');let off=chunkOffsets[ci];for(let j=0;j<entry.per&&si<sampleCount;j++){offsets[si]=off;off+=sizes[si++];}}
+ if(si!==sampleCount)throw Error('MP4 audio sample table is incomplete.');
+ const durCount=view.getUint32(stts.data+4),durations=[];p=stts.data+8;for(let i=0;i<durCount;i++,p+=8){const count=view.getUint32(p),delta=view.getUint32(p+4);for(let j=0;j<count;j++)durations.push(delta);}
+ if(durations.length!==sampleCount)throw Error('MP4 audio timing table does not match its sample count.');
+ let mediaTime=0,emptyEditSeconds=0;const edts=mp4Child(tb,'edts');if(edts){const elst=mp4Child(mp4Boxes(view,edts.data,edts.end),'elst');if(elst&&movieTimescale){const ev=data[elst.data],count=view.getUint32(elst.data+4);let q=elst.data+8;for(let k=0;k<count;k++){let segDur,media;if(ev===1){segDur=Number(view.getBigUint64(q));media=Number(view.getBigInt64(q+8));q+=20;}else{segDur=view.getUint32(q);media=view.getInt32(q+4);q+=12;}if(media===-1){emptyEditSeconds+=segDur/movieTimescale;continue;}mediaTime=media;break;}}}
+ for(let i=0;i<offsets.length;i++)if(offsets[i]<0||offsets[i]+sizes[i]>data.length)throw Error('An MP4 audio packet points outside the source file.');
+ return {data,...chosenTrack,sizes,offsets,durations,mediaTime,emptyEditSeconds};
+}
+async function decodeEmbeddedAACFast(file,frameCount,stereo=false,fps=10,onProgress=null){
+ if(!('AudioDecoder'in window)||!('EncodedAudioChunk'in window))return null;
+ const parsed=parseAACMP4(await file.arrayBuffer()),targetSeconds=frameCount/fps;
+ const config={codec:parsed.codec,sampleRate:parsed.sampleRate,numberOfChannels:parsed.channels,description:parsed.asc};
+ const support=await AudioDecoder.isConfigSupported(config);if(!support.supported)return null;
+ const decoded=[];let decodeError=null,decoder;
+ decoder=new AudioDecoder({output:audioData=>{try{const channels=audioData.numberOfChannels,frames=audioData.numberOfFrames,planes=[];for(let c=0;c<channels;c++){const plane=new Float32Array(frames);audioData.copyTo(plane,{planeIndex:c,format:'f32-planar'});planes.push(plane);}decoded.push({timestamp:audioData.timestamp,frames,channels,sampleRate:audioData.sampleRate,planes});}catch(e){decodeError=e;}finally{audioData.close();}},error:e=>{decodeError=e;}});
+ try{
+  decoder.configure(config);let dts=0;
+  for(let i=0;i<parsed.sizes.length;i++){
+   if(cancelled)throw Error('Conversion cancelled.');
+   const duration=Math.round(parsed.durations[i]*1000000/parsed.timescale),timestamp=Math.round(((dts-parsed.mediaTime)/parsed.timescale+parsed.emptyEditSeconds)*1000000);if(timestamp/1000000>targetSeconds+0.25)break;dts+=parsed.durations[i];
+   const start=parsed.offsets[i],end=start+parsed.sizes[i];decoder.decode(new EncodedAudioChunk({type:'key',timestamp,duration,data:parsed.data.subarray(start,end)}));
+   if(i%128===0){const fraction=Math.min(0.99,(i+1)/parsed.sizes.length);if(onProgress)onProgress(fraction,fraction*targetSeconds,targetSeconds);$('stage').textContent=`Decoding embedded AAC: ${i+1}/${parsed.sizes.length} packets`;await wait();}
+  }
+  await decoder.flush();if(decodeError)throw decodeError;if(onProgress)onProgress(1,targetSeconds,targetSeconds);
+ }finally{try{decoder.close();}catch{}}
+ if(!decoded.length)throw Error('The AAC decoder returned no audio samples.');
+ const rate=decoded[0].sampleRate||parsed.sampleRate,channels=decoded[0].channels,total=Math.ceil(targetSeconds*rate),left=new Float32Array(total),right=stereo?new Float32Array(total):null;
+ for(const chunk of decoded){const start=Math.round(chunk.timestamp*rate/1000000);for(let c=0;c<Math.min(channels,stereo?2:channels);c++){const dest=stereo?(c===0?left:right):left,src=chunk.planes[c];if(stereo&&channels===1&&c===0)right.set(src.subarray(0,Math.max(0,Math.min(src.length,total-start))),Math.max(0,start));const from=Math.max(0,-start),to=Math.min(src.length,total-start);if(to>from)dest.set(src.subarray(from,to),Math.max(0,start)+from);}}
+ const fake={sampleRate:rate,numberOfChannels:stereo?2:channels,length:total,getChannelData:c=>stereo?(c===0?left:right):c===0?left:decoded.length?buildMonoChannel(decoded,c,total,rate):left};
+ const result=audioBufferToVMD(fake,frameCount,stereo);
+ if(result&&typeof result==='object')Object.defineProperty(result,'_audioEdgesSoftened',{value:true});
+ $('audioInfo').textContent=`Embedded AAC decoded directly · ${parsed.codec} · ${rate.toLocaleString()} Hz · ${parsed.channels} source channel(s) · no real-time playback`;
+ return result;
+}
+function buildMonoChannel(chunks,channel,total,rate){const out=new Float32Array(total);for(const chunk of chunks){const start=Math.round(chunk.timestamp*rate/1000000),src=chunk.planes[Math.min(channel,chunk.channels-1)],from=Math.max(0,-start),to=Math.min(src.length,total-start);if(to>from)out.set(src.subarray(from,to),Math.max(0,start)+from);}return out;}
+
+
+async function captureEmbeddedAudio(_video,frameCount,stereo=false,fps=10,onProgress=null){
+ const sourceFile=$('source').files[0];
+ if(sourceFile){
+  try{
+   const direct=await decodeEmbeddedAACFast(sourceFile,frameCount,stereo,fps,onProgress);
+   if(direct){$('audioInfo').textContent='Embedded MP4/AAC decoded directly · no real-time playback.';return direct;}
+   $('audioInfo').textContent='Direct AAC decoding is unsupported for this file or browser; using playback capture instead.';await wait();
+  }catch(e){
+   if(cancelled)throw e;
+   $('audioInfo').textContent=`Fast MP4/AAC extraction unavailable (${e.message||e}); using playback capture instead.`;await wait();
+  }
+ }
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw Error('This browser does not support Web Audio capture.');
+ const targetSeconds=frameCount/fps;
+ const video=document.createElement('video');video.preload='auto';video.playsInline=true;video.src=sourceURL;
+ await new Promise((resolve,reject)=>{if(video.readyState>=2){resolve();return;}video.addEventListener('loadeddata',resolve,{once:true});video.addEventListener('error',()=>reject(Error('The browser could not decode the video audio track.')),{once:true});video.load();});
+ const context=new AudioCtx();let source=null,processor=null,silentGain=null;
+ const chunksL=[],chunksR=[];let total=0,peak=0;
+ try{
+  video.pause();video.muted=false;video.volume=1;await seek(video,0);
+  source=context.createMediaElementSource(video);
+  processor=context.createScriptProcessor(4096,2,2);silentGain=context.createGain();silentGain.gain.value=0;
+  processor.onaudioprocess=e=>{
+   if(cancelled)return;const input=e.inputBuffer,channels=input.numberOfChannels;if(!channels)return;
+   const count=input.length,left=new Float32Array(count),right=new Float32Array(count);
+   if(stereo){
+    const l=input.getChannelData(0),r=channels>1?input.getChannelData(1):l;
+    left.set(l);right.set(r);
+    for(let i=0;i<count;i++){peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));}
+   }else{
+    for(let c=0;c<channels;c++){const data=input.getChannelData(c);for(let i=0;i<count;i++)left[i]+=data[i]/channels;}
+    for(let i=0;i<count;i++)peak=Math.max(peak,Math.abs(left[i]));
+   }
+   chunksL.push(left);if(stereo)chunksR.push(right);total+=count;
+  };
+  source.connect(processor);processor.connect(silentGain);silentGain.connect(context.destination);
+  await context.resume();video.muted=true;await video.play();video.muted=false;
+  await new Promise((resolve,reject)=>{const started=performance.now();const poll=()=>{if(cancelled){reject(Error('Conversion cancelled.'));return;}const fraction=Math.max(0,Math.min(1,video.currentTime/targetSeconds));if(onProgress)onProgress(fraction,video.currentTime,targetSeconds);if(video.currentTime>=targetSeconds||video.ended){if(onProgress)onProgress(1,targetSeconds,targetSeconds);resolve();return;}if(performance.now()-started>(targetSeconds+20)*1000){reject(Error('Timed out while capturing the video audio track.'));return;}requestAnimationFrame(poll);};requestAnimationFrame(poll);});
+  video.pause();await new Promise(r=>setTimeout(r,80));
+  if(!total||peak<0.00001){$('audioInfo').textContent='No usable audio track detected; creating silent VMD output.';return null;}
+  const left=new Float32Array(total),right=stereo?new Float32Array(total):null;let at=0;
+  for(let i=0;i<chunksL.length;i++){left.set(chunksL[i],at);if(stereo)right.set(chunksR[i],at);at+=chunksL[i].length;}
+  const targetRate=stereo?STEREO_RATE:AUDIO_RATE,samplesPerSlice=stereo?STEREO_SAMPLES_PER_SLICE:AUDIO_SAMPLES_PER_FRAME;
+  const wanted=stereo?(frameCount+14)*samplesPerSlice:(frameCount+AUDIO_PREROLL_SLICES)*samplesPerSlice,ratio=context.sampleRate/targetRate;
+  function resample(src){const out=new Float32Array(wanted);for(let i=0;i<wanted;i++){const pos=i*ratio,idx=Math.floor(pos),frac=pos-idx;if(idx>=src.length){out[i]=stereo?0:(src[src.length-1]||0);continue;}const a=src[idx]||0,b=src[Math.min(idx+1,src.length-1)]||0;out[i]=a+(b-a)*frac;}return out;}
+  const l=resample(left);
+  if(stereo){const r=resample(right),left16=new Int16Array(wanted),right16=new Int16Array(wanted);for(let i=0;i<wanted;i++){left16[i]=Math.max(-32768,Math.min(32767,Math.round(l[i]*32767)));right16[i]=Math.max(-32768,Math.min(32767,Math.round(r[i]*32767)));}
+   $('audioInfo').textContent=`Embedded stereo audio captured · ${context.sampleRate.toLocaleString()} Hz source · old-style stereo DPCM at 24 kHz`;
+   return {left:left16,right:right16};
+  }
+  const out=new Uint8Array(wanted);for(let i=0;i<wanted;i++)out[i]=Math.max(0,Math.min(255,Math.round((l[i]*0.5+0.5)*255)));
+  $('audioInfo').textContent=`Embedded audio captured · ${context.sampleRate.toLocaleString()} Hz source · converted to 22.05 kHz mono PCM`;
+  return out;
+ }finally{
+  video.pause();try{if(processor){processor.disconnect();processor.onaudioprocess=null;}if(source)source.disconnect();if(silentGain)silentGain.disconnect();}catch{}
+  await context.close();video.removeAttribute('src');video.load();
+ }
+}
+function softenAudioEdges(samples){
+ const ramp=Math.min(60,Math.floor(samples.length/2));
+ for(let i=0;i<ramp;i++){const gain=(i+1)/ramp;samples[i]=Math.round(128+(samples[i]-128)*gain);const j=samples.length-1-i;samples[j]=Math.round(128+(samples[j]-128)*gain);}
+ return samples;
+}
+async function decodeSeparateAudio(file,frameCount,stereo=false){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error('This browser does not support audio decoding.');
+ const context=new AudioCtx();try{const data=await file.arrayBuffer();const buffer=await context.decodeAudioData(data.slice(0));return audioBufferToVMD(buffer,frameCount,stereo);}finally{await context.close();}
+}
+function audioBufferToVMD(audioBuffer,frameCount,stereo=false){
+ const samplesPerSlice=stereo?STEREO_SAMPLES_PER_SLICE:AUDIO_SAMPLES_PER_FRAME;
+ const total=stereo?(frameCount+14)*samplesPerSlice:(frameCount+AUDIO_PREROLL_SLICES)*samplesPerSlice,channels=audioBuffer.numberOfChannels,sourceRate=audioBuffer.sampleRate;
+ if(!channels||!sourceRate)throw Error('Decoded audio has no usable samples.');
+ const channelData=[];for(let c=0;c<channels;c++)channelData.push(audioBuffer.getChannelData(c));
+ function sampleAt(channel,pos){const idx=Math.floor(pos),frac=pos-idx;if(idx>=audioBuffer.length)return 0;const a=channelData[channel][idx]||0,b=channelData[channel][Math.min(idx+1,audioBuffer.length-1)]||0;return a+(b-a)*frac;}
+ if(stereo){const left=new Int16Array(total),right=new Int16Array(total);for(let i=0;i<total;i++){const pos=i*sourceRate/(stereo?STEREO_RATE:AUDIO_RATE),l=sampleAt(0,pos),r=sampleAt(channels>1?1:0,pos);left[i]=Math.max(-32768,Math.min(32767,Math.round(l*32767)));right[i]=Math.max(-32768,Math.min(32767,Math.round(r*32767)));}return softenAudioEdges16({left,right});}
+ const out=new Uint8Array(total),videoSamples=frameCount*AUDIO_SAMPLES_PER_FRAME;for(let i=0;i<total;i++){const pos=i*sourceRate/AUDIO_RATE;let sample=0;if(i<videoSamples)for(let c=0;c<channels;c++)sample+=sampleAt(c,pos)/channels;out[i]=Math.max(0,Math.min(255,Math.round((sample*0.5+0.5)*255)));}return softenAudioEdges(out);
+}
+let parsedSubtitles=[];
+function parseSRT(text){
+ const normalized=String(text||'').replace(/\r/g,'').trim();if(!normalized)return [];
+ const blocks=normalized.split(/\n\s*\n+/),items=[];
+ const stamp=/^(\d{2,}):(\d{2}):(\d{2})[,.](\d{3})$/;
+ for(let bi=0;bi<blocks.length;bi++){
+  const lines=blocks[bi].split('\n').map(x=>x.trimEnd()).filter((x,i,a)=>!(i===0&&x.trim()===''));
+  const ti=lines.findIndex(x=>x.includes('-->'));if(ti<0)continue;
+  const m=lines[ti].match(/^\s*(\S+)\s+-->\s+(\S+)/);if(!m)throw Error(`SRT block ${bi+1}: invalid timing line.`);
+  const parseStamp=v=>{const z=v.match(stamp);if(!z)throw Error(`SRT block ${bi+1}: timestamp must be HH:MM:SS,mmm.`);return Number(z[1])*3600+Number(z[2])*60+Number(z[3])+Number(z[4])/1000;};
+  const start=parseStamp(m[1]),end=parseStamp(m[2]),caption=lines.slice(ti+1).join('\n').trim();
+  if(!(end>start))throw Error(`SRT block ${bi+1}: end time must be after start time.`);if(!caption)throw Error(`SRT block ${bi+1}: caption text is empty.`);
+  items.push({start,end,text:caption});
+ }
+ if(!items.length)throw Error('No valid SRT subtitle blocks found.');
+ items.sort((a,b)=>a.start-b.start);return items;
+}
+function srtStamp(t){const ms=Math.max(0,Math.round(t*1000)),hh=Math.floor(ms/3600000),mm=Math.floor(ms%3600000/60000),ss=Math.floor(ms%60000/1000),mmm=ms%1000;return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')},${String(mmm).padStart(3,'0')}`;}
+function srtTextFrom(items){return items.map((x,i)=>`${i+1}\n${srtStamp(x.start)} --> ${srtStamp(x.end)}\n${x.text}`).join('\n\n')+'\n';}
+function getSubtitles(){const raw=$('srtText').value;if(!raw.trim())return [];return parseSRT(raw);}
+function activeSubtitle(items,t){return items.find(x=>t>=x.start&&t<x.end)||null;}
+function subtitleKey(item){return `${item.start}|${item.end}|${item.text}`;}
+function paletteForSubtitle(){const mode=$('subtitlePaletteSource')?.value||$('paletteSource').value;if(mode==='loaded'&&loadedVmdState?.palette)return normalizePalette(loadedVmdState.palette,'Target VMD palette');if(mode==='imported'&&importedPalette)return importedPalette;if(mode==='auto'&&lastGeneratedPalette)return lastGeneratedPalette;if(loadedVmdState?.palette)return normalizePalette(loadedVmdState.palette,'Target VMD palette');return lastGeneratedPalette||importedPalette||null;}
+function hexRgb(hex){return [1,3,5].map((_,i)=>parseInt(hex.slice(1+i*2,3+i*2),16));}
+function nearestPaletteHex(hex){if(!$('subtitleLimitPalette')?.checked)return hex;const pal=paletteForSubtitle();if(!pal)return hex;const rgb=hexRgb(hex);let best=pal[0],dist=Infinity;for(const c of pal){const r=Math.round(c[0]*255/63),g=Math.round(c[1]*255/63),b=Math.round(c[2]*255/63),d=(r-rgb[0])**2+(g-rgb[1])**2+(b-rgb[2])**2;if(d<dist){dist=d;best=c;}}return '#'+best.map(v=>Math.round(v*255/63).toString(16).padStart(2,'0')).join('');}
+function subtitleStyle(){return {font:$('subtitleFont').value,size:Math.max(6,Math.min(96,Number($('subtitleSize').value)||22)),wrapWidth:Math.max(20,Math.min(100,Number($('subtitleWrapWidth').value)||88)),color:nearestPaletteHex($('subtitleColor').value),outline:$('subtitleOutlineEnabled').checked,outlineColor:nearestPaletteHex($('subtitleOutlineColor').value),outlineWidth:Math.max(0,Math.min(12,Number($('subtitleOutlineWidth').value)||0)),shadow:$('subtitleShadowEnabled').checked,shadowColor:nearestPaletteHex($('subtitleShadowColor').value),shadowBlur:Math.max(0,Math.min(20,Number($('subtitleShadowBlur').value)||0)),shadowAngle:((Number($('subtitleShadowAngle').value)||0)%360+360)%360,shadowDistance:Math.max(0,Math.min(20,Number($('subtitleShadowDistance').value)||0)),shadowX:Math.cos((((Number($('subtitleShadowAngle').value)||0)%360)*Math.PI)/180)*Math.max(0,Math.min(20,Number($('subtitleShadowDistance').value)||0)),shadowY:Math.sin((((Number($('subtitleShadowAngle').value)||0)%360)*Math.PI)/180)*Math.max(0,Math.min(20,Number($('subtitleShadowDistance').value)||0))};}
+function subtitleXY(item,video){const saved=subtitlePositions.get(subtitleKey(item));if(saved)return saved;return {x:.5,y:.88};}
+function updateSubtitlePreview(){const v=$('subtitlePreviewVideo'),overlay=$('subtitleStudioOverlay');if(!overlay||!v)return;const t=Number.isFinite(v.currentTime)?v.currentTime:0;$('subtitlePreviewTime').textContent=t.toFixed(3)+' s';let items;try{items=getSubtitles();}catch(e){overlay.style.display='none';return;}const item=activeSubtitle(items,t);if(!item){overlay.style.display='none';return;}const st=subtitleStyle(),pos=subtitleXY(item,v);overlay.textContent=item.text;overlay.style.fontFamily=st.font;overlay.style.fontSize=`${Math.max(8,Math.round(st.size*(v.clientHeight/200)))}px`;overlay.style.color=st.color;overlay.style.left=`${pos.x*100}%`;overlay.style.top=`${pos.y*100}%`;overlay.style.right='auto';overlay.style.bottom='auto';overlay.style.transform='translate(-50%,-50%)';overlay.style.width=`${st.wrapWidth}%`;overlay.style.maxWidth='100%';overlay.style.webkitTextStroke=st.outline?`${Math.max(0.5,st.outlineWidth)}px ${st.outlineColor}`:'0 transparent';overlay.style.textShadow=st.shadow?`${st.shadowX}px ${st.shadowY}px ${st.shadowBlur}px ${st.shadowColor}`:'none';overlay.className='subtitle-overlay draggable';overlay.style.display='block';overlay.dataset.subtitleKey=subtitleKey(item);}
+function drawSubtitleCanvas(ctx,w,h,t,items){const item=activeSubtitle(items,t);if(!item)return;const st=subtitleStyle(),fontPx=Math.max(8,Math.round(st.size*(h/200))),lineHeight=Math.ceil(fontPx*1.2),plain=item.text.replace(/<\/?(?:i|b|u|font|c)(?:\s+[^>]*)?>/gi,'').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"'),lines=plain.split('\n'),maxWidth=w*(st.wrapWidth/100),pos=subtitleXY(item,null);ctx.save();ctx.font=`bold ${fontPx}px ${st.font}`;ctx.textAlign='center';ctx.textBaseline='middle';const wrapped=[];for(const raw of lines){let line='';for(const word of raw.split(/\s+/)){const test=line?line+' '+word:word;if(line&&ctx.measureText(test).width>maxWidth){wrapped.push(line);line=word;}else line=test;}wrapped.push(line);}const blockH=wrapped.length*lineHeight;let y=pos.y*h-blockH/2+lineHeight/2;ctx.lineJoin='round';ctx.lineWidth=st.outline?Math.max(1,st.outlineWidth*fontPx/24):0;ctx.strokeStyle=st.outlineColor;ctx.shadowColor=st.shadow?st.shadowColor:'transparent';ctx.shadowBlur=st.shadow?st.shadowBlur*fontPx/16:0;ctx.shadowOffsetX=st.shadow?st.shadowX*fontPx/24:0;ctx.shadowOffsetY=st.shadow?st.shadowY*fontPx/24:0;ctx.fillStyle=st.color;for(const line of wrapped){if(st.outline)ctx.strokeText(line,pos.x*w,y,maxWidth);ctx.fillText(line,pos.x*w,y,maxWidth);y+=lineHeight;}ctx.restore();}
+function checkSubtitles(){try{parsedSubtitles=getSubtitles();const v=$('video'),duration=v&&Number.isFinite(v.duration)?v.duration:Infinity;let overlaps=0,outside=0;for(let i=0;i<parsedSubtitles.length;i++){if(parsedSubtitles[i].end>duration)outside++;if(i&&parsedSubtitles[i].start<parsedSubtitles[i-1].end)overlaps++;}const msg=`${parsedSubtitles.length} captions parsed successfully. ${overlaps} overlapping pair(s); ${outside} caption(s) extend beyond the source video.`;$('subtitleCheck').textContent=msg;$('subtitleCheck').className='status'+(overlaps||outside?' warn':'');$('srtInfo').textContent=`${parsedSubtitles.length} captions · ${parsedSubtitles.length?`${srtStamp(parsedSubtitles[0].start)} first caption`:''}`;updateSubtitlePreview();return parsedSubtitles;}catch(e){parsedSubtitles=[];$('subtitleCheck').textContent=e.message||String(e);$('subtitleCheck').className='status bad';$('srtInfo').textContent='SRT needs correction.';updateSubtitlePreview();throw e;}}
+function downloadSrtFile(base){const txt=$('srtText').value.trim();if(!txt)return;const items=parseSRT(txt),blob=new Blob([srtTextFrom(items)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=base+'.vmd.srt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+$('addCaption').addEventListener('click',async()=>{try{const pv=$('subtitlePreviewVideo');if(!pv||!pv.src||!Number.isFinite(pv.currentTime))throw Error('Load a target VMD, then seek the Subtitle Preview to the desired caption start time first.');const t=Math.max(0,pv.currentTime),items=getSubtitles();items.push({start:t,end:t+2,text:'[Enter caption]'});items.sort((a,b)=>a.start-b.start);$('srtText').value=srtTextFrom(items);checkSubtitles();$('srtText').focus();const refreshAt=Math.min(t+0.001,Number.isFinite(pv.duration)?Math.max(0,pv.duration-0.001):t+0.001);if(Math.abs(refreshAt-pv.currentTime)>0.0001){try{await seek(pv,refreshAt);}catch{}}updateSubtitlePreview();}catch(e){status(e.message||String(e),'bad');}});
+$('nextSubtitleCue').addEventListener('click',async()=>{try{const pv=$('subtitlePreviewVideo');if(!pv||!pv.src)throw Error('Load a target VMD first.');const items=getSubtitles(),now=Number.isFinite(pv.currentTime)?pv.currentTime:0,next=items.filter(item=>item.start>now+0.0005).sort((a,b)=>a.start-b.start)[0];if(!next)throw Error('There are no later subtitle cues.');const target=Math.min(next.start+0.001,Number.isFinite(pv.duration)?Math.max(0,pv.duration-0.001):next.start+0.001);pv.pause();await seek(pv,target);updateSubtitlePreview();}catch(e){status(e.message||String(e),'warn');}});
+$('srtText').addEventListener('input',()=>{try{checkSubtitles();}catch{}});
+$('srtFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('srtText').value=await f.text();checkSubtitles();}catch(err){$('subtitleCheck').textContent=err.message||String(err);$('subtitleCheck').className='status bad';}e.target.value='';});
+$('exportSrt').addEventListener('click',()=>{try{const items=checkSubtitles();if(!items.length)throw Error('Enter or import subtitles first.');downloadSrtFile((($('source').files[0]?.name||'video').replace(/\.[^.]+$/,'')||'video'));}catch(e){status(e.message||String(e),'bad');}});
+$('downloadSrt').addEventListener('click',()=>{try{downloadSrtFile(outputFileName.replace(/\.vmd$/i,''));}catch(e){status(e.message||String(e),'bad');}});
+['subtitleFont','subtitleSize','subtitleWrapWidth','subtitleColor','subtitleLimitPalette','subtitleOutlineEnabled','subtitleOutlineColor','subtitleOutlineWidth','subtitleShadowEnabled','subtitleShadowColor','subtitleShadowBlur','subtitleShadowAngle','subtitleShadowDistance','subtitlePaletteSource'].forEach(id=>{const el=$(id);['change','input'].forEach(ev=>el.addEventListener(ev,()=>{if(id==='subtitlePaletteSource')$('paletteSource').value=$(id).value;updateSubtitlePreview();}));});
+$('subtitlePaletteSource').addEventListener('change',()=>{$('paletteSource').value=$('subtitlePaletteSource').value;});
+const studioOverlay=$('subtitleStudioOverlay');let subtitleDrag=null;studioOverlay.addEventListener('pointerdown',e=>{if(!studioOverlay.dataset.subtitleKey)return;const r=$('subtitlePreviewVideo').getBoundingClientRect();subtitleDrag={key:studioOverlay.dataset.subtitleKey,rect:r};studioOverlay.setPointerCapture(e.pointerId);e.preventDefault();});studioOverlay.addEventListener('pointermove',e=>{if(!subtitleDrag)return;const r=subtitleDrag.rect;subtitlePositions.set(subtitleDrag.key,{x:Math.max(.04,Math.min(.96,(e.clientX-r.left)/r.width)),y:Math.max(.04,Math.min(.96,(e.clientY-r.top)/r.height))});updateSubtitlePreview();});studioOverlay.addEventListener('pointerup',()=>subtitleDrag=null);studioOverlay.addEventListener('pointercancel',()=>subtitleDrag=null);
+$('subtitlePreviewVideo').addEventListener('timeupdate',updateSubtitlePreview);$('subtitlePreviewVideo').addEventListener('seeked',updateSubtitlePreview);$('subtitlePreviewVideo').addEventListener('loadedmetadata',updateSubtitlePreview);window.addEventListener('resize',updateSubtitlePreview);
+let uploadedSubtitleFontUrl=null;
+$('subtitleFontFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(uploadedSubtitleFontUrl)URL.revokeObjectURL(uploadedSubtitleFontUrl);uploadedSubtitleFontUrl=URL.createObjectURL(file);const face=new FontFace('UploadedSubtitleFont',`url(${uploadedSubtitleFontUrl})`);await face.load();document.fonts.add(face);let opt=[...$('subtitleFont').options].find(o=>o.value==='UploadedSubtitleFont, sans-serif');if(!opt){opt=document.createElement('option');opt.value='UploadedSubtitleFont, sans-serif';opt.textContent='Uploaded: '+file.name;$('subtitleFont').appendChild(opt);}else opt.textContent='Uploaded: '+file.name;$('subtitleFont').value='UploadedSubtitleFont, sans-serif';$('subtitleFontInfo').textContent=`Loaded font: ${file.name}`;updateSubtitlePreview();}catch(err){$('subtitleFontInfo').textContent='Could not load font: '+(err.message||String(err));status('Unable to load the selected font. Try a TTF, OTF, WOFF, or WOFF2 file.','bad');}finally{e.target.value='';}});
+
+function drawTargetVmdFrame(index,ctx,w,h,mode,frameCanvas,frameCtx){const rgba=loadedVmdFrames[index];if(!rgba)throw Error(`Target VMD frame ${index+1} is unavailable.`);frameCanvas.width=loadedVmdState.h.width;frameCanvas.height=loadedVmdState.h.height;frameCtx.putImageData(new ImageData(rgba,frameCanvas.width,frameCanvas.height),0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);const sw=frameCanvas.width,sh=frameCanvas.height;if(mode==='stretch'){ctx.drawImage(frameCanvas,0,0,w,h);return;}const scale=mode==='cover'?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;ctx.drawImage(frameCanvas,(w-dw)/2,(h-dh)/2,dw,dh);}
+async function audioBufferToSamples(buffer,n,stereo,fps){const rate=stereo?24000:22050,count=Math.ceil(n/fps*rate),channels=stereo?2:1,out=stereo?{left:new Float32Array(count),right:new Float32Array(count)}:new Uint8Array(count);for(let i=0;i<count;i++){const t=i/rate,src=Math.min(buffer.length-1,Math.floor(t*buffer.sampleRate));if(src<0||!Number.isFinite(src))continue;if(stereo){out.left[i]=buffer.numberOfChannels>0?buffer.getChannelData(0)[src]||0:0;out.right[i]=buffer.numberOfChannels>1?buffer.getChannelData(1)[src]||0:out.left[i];}else{const v=buffer.getChannelData(0)[src]||0;out[i]=Math.max(0,Math.min(255,Math.round(128+v*127)));}}return out;}
+async function convert(){
+ const v=$('video');if(!v.src)return;const useTargetFrames=!!(subtitleTargetActive&&loadedVmdFrames?.length&&loadedVmdState);cancelled=false;outputBlob=null;createdVmdBytes=null;lastGeneratedPalette=null;$('extractCreated').disabled=true;$('downloadSrt').disabled=true;for(const id of ['exportOutputPal','exportOutputJson','exportOutputPng'])$(id).disabled=true;$('result').classList.add('hidden');clearStatus();
+ const w=Number($('width').value),h=Number($('height').value),maxFrames=Math.min(5000,Math.max(1,Number($('maxFrames').value)||1800));
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<16||h<16||w>640||h>480){status('Choose dimensions between 16×16 and 640×480.','bad');return;}
+ const audioMode=$('audioMode').value,stereoAudio=$('audioChannels').value==='stereo',fps=useTargetFrames?loadedVmdState.fps:(stereoAudio?12:10),sourceDuration=useTargetFrames?loadedVmdFrames.length/fps:v.duration,requestedFrames=useTargetFrames?loadedVmdFrames.length:Math.max(1,Math.floor(v.duration*fps)),n=Math.min(maxFrames,requestedFrames),duration=n/fps,mode=$('fit').value;
+ if((!useTargetFrames&&!Number.isFinite(v.duration))||sourceDuration<=0){status('Source video or target VMD has no usable duration.','bad');return;}
+ const burnSubtitles=$('burnSubtitles').checked;let subtitles=[];try{subtitles=checkSubtitles();}catch(e){status(e.message||String(e),'bad');return;}if(burnSubtitles&&$('srtText').value.trim()&&!subtitles.length){status('Fix the SRT errors before converting.','bad');return;}const paletteSource=$('paletteSource').value;if(paletteSource==='loaded'&&!loadedVmdState?.palette){status('Load and preview a VMD first, or choose another palette source.','bad');return;}if(paletteSource==='imported'&&!importedPalette){status('Import a valid .PAL or .JSON palette first, or choose automatic palette generation.','bad');return;}
+ if(stereoAudio&&audioMode==='none'){status('The 12 FPS stereo profile requires embedded or separate audio.','bad');return;}
+ const estimatedAudioBytes=audioMode==='none'?4:(stereoAudio?(n+14)*STEREO_SLICE_BYTES+4:(n+AUDIO_PREROLL_SLICES)*AUDIO_SAMPLES_PER_FRAME+4);const estimatedBytes=816+n*(w*h+1)+n*22+estimatedAudioBytes;if(estimatedBytes>96*1024*1024){status(`Estimated VMD size ${(estimatedBytes/1048576).toFixed(1)} MB exceeds the 96 MB safety limit. Reduce dimensions or maximum frames.`,'bad');return;}
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});const targetFrameCanvas=document.createElement('canvas'),targetFrameCtx=targetFrameCanvas.getContext('2d');
+ if(v.readyState<2)await new Promise((resolve,reject)=>{v.addEventListener('loadeddata',resolve,{once:true});v.addEventListener('error',()=>reject(Error('Unable to decode source video.')),{once:true});});
+ $('convert').disabled=true;if($('studioConvert'))$('studioConvert').disabled=true;$('cancel').disabled=false;$('progress').value=0;$('stage').textContent='Preparing conversion…';
+ try{
+  let audioSamples=null;
+  if(audioMode==='embedded'){
+   $('stage').textContent='Extracting embedded audio… 0%';$('audioInfo').textContent='Trying direct MP4/AAC extraction; unsupported formats fall back to playback capture…';$('progress').value=0;await wait();
+   audioSamples=useTargetFrames&&loadedVmdAudio?.buffer?audioBufferToVMD(loadedVmdAudio.buffer,n,stereoAudio):await captureEmbeddedAudio(v,n,stereoAudio,fps,(fraction,elapsed,total)=>{const pct=Math.round(fraction*18);$('progress').value=pct;$('stage').textContent=`Extracting embedded audio: ${Math.round(fraction*100)}% (${elapsed.toFixed(1)} / ${total.toFixed(1)} s)`;});if(audioSamples){if(!audioSamples._audioEdgesSoftened){if(stereoAudio)softenAudioEdges16(audioSamples);else softenAudioEdges(audioSamples);}}else if(stereoAudio)throw Error('No usable embedded audio track was detected for the stereo profile. Choose a separate audio file or use mono.');$('progress').value=20;
+  }else if(audioMode==='separate'){
+   const audioFile=$('audioFile').files[0];if(!audioFile)throw Error('Choose a separate audio file or select another audio source.');
+   $('stage').textContent='Decoding separate audio file…';$('audioInfo').textContent=`Decoding ${audioFile.name}…`;$('progress').value=2;await wait();
+   audioSamples=await decodeSeparateAudio(audioFile,n,stereoAudio);$('progress').value=20;$('audioInfo').textContent=`Separate audio decoded · ${audioFile.name} · ${stereoAudio?'24 kHz stereo old-style DPCM':'22.05 kHz mono PCM'} · ${(n/fps).toFixed(2)} seconds`;
+  }else{$('audioInfo').textContent='Audio disabled; creating silent VMD output.';$('progress').value=20;}
+  if(cancelled)throw Error('Conversion cancelled.');
+  const samples=[],sampleMode=$('paletteSamples').value,perFrame=sampleMode==='high'?900:sampleMode==='fast'?180:450,maxSamples=Math.min(250000,n*perFrame);
+  const sampleStride=Math.max(1,Math.floor(w*h/perFrame));
+  for(let i=0;i<n;i++){if(cancelled)throw Error('Conversion cancelled.');if(useTargetFrames)drawTargetVmdFrame(i,ctx,w,h,mode,targetFrameCanvas,targetFrameCtx);else{await seek(v,Math.min(i/fps,Math.max(0,v.duration-0.001)));drawScaled(v,ctx,w,h,mode);}if(burnSubtitles)drawSubtitleCanvas(ctx,w,h,i/fps,subtitles);if(paletteSource==='auto')sampleFrame(ctx,w,h,sampleStride,maxSamples,samples);if(i%12===0){$('progress').value=20+(i+1)/n*15;$('stage').textContent=paletteSource==='auto'?`Sampling palette: ${i+1}/${n}`:`Preparing frames: ${i+1}/${n}`;await wait();}}
+  if(paletteSource==='auto'&&burnSubtitles&&subtitles.length){const colors=[$('subtitleColor').value||'#ffffff'];if($('subtitleOutlineEnabled').checked)colors.push($('subtitleOutlineColor').value||'#000000');if($('subtitleShadowEnabled').checked)colors.push($('subtitleShadowColor').value||'#000000');for(const hex of colors){const rgb=[1,3,5].map((_,i)=>parseInt(hex.slice(1+i*2,3+i*2),16));for(let j=0;j<Math.max(24,Math.floor(96/colors.length));j++)samples.push(...rgb);}}
+  $('stage').textContent=paletteSource==='auto'?'Building 256-color palette…':'Applying fixed 256-color palette…';$('progress').value=35;const palette=normalizePalette(paletteSource==='auto'?buildPalette(samples):paletteSource==='loaded'?currentLoadedPalette():importedPalette,'Conversion palette'),lut=buildLookup(palette);lastGeneratedPalette=palette.map(c=>c.slice());
+  const frames=[];let rawBytes=0;
+  for(let i=0;i<n;i++){if(cancelled)throw Error('Conversion cancelled.');if(useTargetFrames)drawTargetVmdFrame(i,ctx,w,h,mode,targetFrameCanvas,targetFrameCtx);else{await seek(v,Math.min(i/fps,Math.max(0,v.duration-0.001)));drawScaled(v,ctx,w,h,mode);}if(burnSubtitles)drawSubtitleCanvas(ctx,w,h,i/fps,subtitles);const indexed=quantize(ctx,w,h,lut);frames.push(indexed);rawBytes+=indexed.length;
+   if(i%6===0||i===n-1){$('progress').value=35+(i+1)/n*55;$('stage').textContent=`Quantizing frames: ${i+1}/${n}`;await wait();}
+  }
+  const audioMetrics=measureAudio(audioSamples,stereoAudio);
+  const selectedMethod=Number($('encoding').value);const audioEncoded=audioSamples?(stereoAudio?encodeOldStereoDPCM(audioSamples.left,audioSamples.right,0):audioSamples):null;const method=audioEncoded?selectedMethod:1;
+  // Preserve the source frame sequence exactly. Do not append a synthetic
+  // black/clear frame: SCI32 draws video into the game screen, and an extra
+  // full-area frame can overwrite the game's stone-textured interface.
+  const outputFrames=frames,outputN=outputFrames.length;
+  $('progress').value=90;$('stage').textContent=method===3?'Encoding RLE frames with LZ77…':method===1?'Encoding sparse deltas with LZ77…':'Encoding full frames with LZ77…';await wait();const bytes=assembleVMD(w,h,palette,outputFrames,method,audioEncoded,stereoAudio);const check=validateVMD(bytes,w,h,outputN,method,outputFrames,!!audioEncoded,audioEncoded,stereoAudio);$('progress').value=98;$('stage').textContent='Validating VMD structure…';await wait();
+  outputBlob=new Blob([bytes],{type:'application/octet-stream'});createdVmdBytes=bytes;$('extractCreated').disabled=false;$('downloadSrt').disabled=!subtitles.length;for(const id of ['exportOutputPal','exportOutputJson','exportOutputPng'])$(id).disabled=false;const base=((useTargetFrames?loadedVmdFile?.name:$('source').files[0]?.name)||'video').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'_')||'video';outputFileName=base+'.vmd';
+  $('stats').innerHTML='';[['Frames',outputN.toLocaleString()],['Duration',(outputN/fps).toFixed(2)+' sec'],['Resolution',`${w} × ${h}`],['File size',(bytes.length/1048576).toFixed(2)+' MB'],['Encoding',method===1?'Sparse delta + LZ77':method===3?'RLE + LZ77':'Full frame + LZ77'],['Audio',audioSamples?`${audioMode==='separate'?'Separate':'Embedded'} · ${stereoAudio?'Stereo DPCM':'Mono PCM'}`:'None']].forEach(([k,val])=>{let d=document.createElement('div');d.className='kpi';d.innerHTML='<div class="k"></div><div class="v"></div>';d.children[0].textContent=k;d.children[1].textContent=val;$('stats').appendChild(d)});
+  $('outputName').textContent=outputFileName;$('result').classList.remove('hidden');if(subtitles.length&&$('exportSidecar').checked){downloadSrtFile(outputFileName.replace(/\.vmd$/i,''));}$('progress').value=100;$('stage').textContent='Conversion complete.';
+  const outputDuration=outputN/fps;const omitted=Math.max(0,sourceDuration-duration);const timingNote=`Output duration ${outputDuration.toFixed(3)} s (original source frames; no cleanup frame appended) from ${sourceDuration.toFixed(3)} s source${useTargetFrames?' target VMD':''}; ${omitted.toFixed(3)} s not included${maxFrames<requestedFrames?' (maximum-frame limit reached)':' (${fps} FPS frame quantization)'}.`;
+  const audioNote=audioMetrics?`Audio level: peak ${audioMetrics.peak}, RMS ${audioMetrics.rms}; samples at or near full scale ${audioMetrics.clippedPct.toFixed(3)}% (${audioMetrics.clipped.toLocaleString()} of ${audioMetrics.count.toLocaleString()} channel samples).`:'No audio samples encoded.';
+  $('audioInfo').textContent=(audioSamples?`${audioMode==='separate'?'Separate':'Embedded'} audio · ${stereoAudio?'24 kHz stereo old-style DPCM':'22.05 kHz mono PCM'} · ${duration.toFixed(3)} s video output. `:'No audio samples; Phantasmagoria-compatible silent records included; no terminal clear frame. ')+audioNote;
+  $('validation').textContent=`PASS — ${outputN} block offsets; ${check.totalParts} part records (${check.totalVideo} video + ${check.totalAudio} audio + ${check.totalSeparators} separators); ${audioSamples?`${check.audioRate} Hz ${stereoAudio?'old-style stereo DPCM':'raw unsigned mono'}, ${check.sliceSize} bytes per slice, ${check.audioSamplesValidated.toLocaleString()} audio bytes verified${stereoAudio?' and '+(audioEncoded.length/2).toLocaleString()+' interleaved channel samples decoded':''}`:'Phantasmagoria silent audio records; original frame count preserved'}; ${method===1?'initial method-2 frame plus method-1 sparse deltas':`method-${method} payloads`} decoded and pixel-verified (${check.totalCompressedVideo} LZ77-compressed, ${check.totalRawVideo} raw); TOC at ${check.toc}; file size ${check.totalBytes} bytes.\n${timingNote}\n${audioNote}`;
+  status(`VMD generated and validated. Palette: ${paletteSource==='auto'?'automatically generated':paletteSource==='loaded'?'loaded VMD':'imported file'}. ${fps} FPS; ${audioSamples?(stereoAudio?'24 kHz old-style stereo DPCM':'22.05 kHz 8-bit mono PCM'):'Phantasmagoria/SCI32 silent mono'} audio. ${method===1?'Method 1 sparse deltas':method===3?'Method 3 RLE':'Method 2 full frames'}; LZ77 is applied whenever it reduces the frame payload. ${timingNote}`,'');
+ }catch(e){status(e.message||String(e),'bad');$('stage').textContent='Conversion stopped.';}
+ finally{$('convert').disabled=false;if($('studioConvert'))$('studioConvert').disabled=false;$('cancel').disabled=true;}
+}
+// VMD extraction: mirrors the inspector's verified classic-header video decoder.
+let extractorFile=null,createdVmdBytes=null,loadedVmdState=null,loadedVmdFrames=null,loadedVmdAudio=null,loadedVmdFile=null,vmdPlayTimer=null,vmdAudioContext=null,vmdAudioSource=null;
+function parseVMDForExtract(buffer,name){
+ const b=new Uint8Array(buffer),v=new DataView(buffer),size=buffer.byteLength;
+ if(size<816)throw Error('VMD is shorter than the classic 816-byte header.');
+ const h={headerLength:v.getUint16(0,true),frameCount:v.getUint16(6,true),x:v.getInt16(8,true),y:v.getInt16(10,true),width:v.getInt16(12,true),height:v.getInt16(14,true),sampleRate:v.getUint16(804,true),sliceSize:v.getInt16(806,true),soundSlices:v.getUint16(808,true),soundFlags:v.getUint16(810,true),frameInfoOffset:v.getUint32(812,true),buffer1:v.getUint32(796,true),buffer2:v.getUint32(800,true)};
+ if(h.headerLength!==814)throw Error('Only classic 814-byte-header VMD files are supported by this extractor.');
+ if(!h.frameCount||h.width<1||h.height<1||h.width>2048||h.height>2048)throw Error('Invalid VMD frame count or dimensions.');
+ const partsPerFrame=v.getUint16(18,true),table=h.frameInfoOffset,partsTable=table+h.frameCount*6;
+ if(!partsPerFrame||partsTable+h.frameCount*partsPerFrame*16>size)throw Error('VMD part tables are outside the file.');
+ const offsets=[],parts=[];
+ for(let i=0;i<h.frameCount;i++){const q=table+i*6;offsets.push(v.getUint32(q+2,true));}
+ for(let i=0;i<h.frameCount;i++){let cursor=offsets[i],row=[];for(let j=0;j<partsPerFrame;j++){const q=partsTable+(i*partsPerFrame+j)*16,type=b[q],length=v.getUint32(q+2,true);const part={type,length,frame:i,partIndex:j,dataOffset:cursor,flags:type===1?b[q+6]:b[q+15],left:null,top:null,right:null,bottom:null};if(type===2){part.left=v.getUint16(q+6,true);part.top=v.getUint16(q+8,true);part.right=v.getUint16(q+10,true);part.bottom=v.getUint16(q+12,true);}if(cursor+length>size)throw Error(`Frame ${i+1} part extends beyond file.`);row.push(part);cursor+=length;}parts.push(row);}
+ const palette=[];for(let i=0;i<256;i++)palette.push([b[28+i*3],b[29+i*3],b[30+i*3]]);
+ const fps=h.sampleRate&&h.sliceSize? h.sampleRate/(Math.abs(h.sliceSize)/((h.soundFlags&0x8000)?2:1)):12;
+ return {buffer,b,h,parts,offsets,palette,fps,name};
+}
+function extractVideoPart(s,p,pixels,palette){
+ const chunk=s.b.subarray(p.dataOffset,p.dataOffset+p.length);let pos=0;
+ if(p.flags&2){if(chunk.length<770)throw Error(`Frame ${p.frame+1}: incomplete palette update.`);const start=chunk[0],count=chunk[1]+1;for(let i=0;i<count&&start+i<256;i++)palette[start+i]=[chunk[2+i*3],chunk[3+i*3],chunk[4+i*3]];pos=770;}
+ if(pos>=chunk.length)throw Error(`Frame ${p.frame+1}: missing video method.`);
+ const method=chunk[pos++],kind=method&127,encoded=chunk.subarray(pos),decoded=(method&128)?decodeLZ77(encoded,Math.max(s.h.buffer1,s.h.buffer2,s.h.width*s.h.height+1000)):encoded;
+ const left=p.left-s.h.x,top=p.top-s.h.y,right=p.right-s.h.x,bottom=p.bottom-s.h.y,rw=right-left+1,rh=bottom-top+1;
+ if(rw<=0||rh<=0||rw>8192||rh>8192)throw Error(`Frame ${p.frame+1}: invalid update rectangle.`);
+ if(kind===1){let q=0;for(let y=0;y<rh;y++){let x=0,dy=top+y;while(x<rw){if(q>=decoded.length)throw Error('Sparse frame ended inside rectangle.');const t=decoded[q++];if(t&128){const n=Math.min((t&127)+1,rw-x);if(q+n>decoded.length)throw Error('Sparse frame data is truncated.');for(let k=0;k<n;k++){const dx=left+x+k;if(dx>=0&&dx<s.h.width&&dy>=0&&dy<s.h.height)pixels[dy*s.h.width+dx]=decoded[q+k];}q+=n;x+=n;}else x+=Math.min(t+1,rw-x);}}}
+ else if(kind===2){if(rw===s.h.width&&rh===s.h.height&&left===0&&top===0)pixels.set(decoded.subarray(0,pixels.length));else{let q=0;for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const dx=left+x,dy=top+y;if(dx>=0&&dx<s.h.width&&dy>=0&&dy<s.h.height)pixels[dy*s.h.width+dx]=decoded[q];q++;}}}
+ else if(kind===3){if(rw===s.h.width&&rh===s.h.height&&left===0&&top===0)pixels.set(decodeRLEFrame(decoded,rw,rh));else{let q=0;const temp=new Uint8Array(rw*rh); // Decode rectangular RLE using row packets.
+  for(let y=0;y<rh;y++){let x=0;while(x<rw){const t=decoded[q++],n=Math.min((t&127)+1,rw-x);if(!(t&128))throw Error('Unsupported sparse hole in RLE rectangle.');if(decoded[q++]!==255)throw Error('Invalid RLE escape.');let remain=n;if(remain&1){temp[y*rw+x++]=decoded[q++];remain--;}let pairs=remain>>1;while(pairs){const c=decoded[q++],num=c&127;if(c&128){for(let k=0;k<num*2;k++)temp[y*rw+x++]=decoded[q++];}else{const a=decoded[q++],b=decoded[q++];for(let k=0;k<num;k++){temp[y*rw+x++]=a;temp[y*rw+x++]=b;}}pairs-=num;}}}for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const dx=left+x,dy=top+y;if(dx>=0&&dx<s.h.width&&dy>=0&&dy<s.h.height)pixels[dy*s.h.width+dx]=temp[y*rw+x];}}
+ }else if(kind===0x42){let q=0;for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const dx=left+x,dy=top+y;if(dx>=0&&dx<s.h.width&&dy>=0&&dy<s.h.height)pixels[dy*s.h.width+dx]=decoded[y*Math.ceil(rw/4)+Math.floor(x/4)];q++;}}
+ else throw Error(`Unsupported VMD video method ${kind} in frame ${p.frame+1}.`);
+}
+async function decodeVMDForExport(s,onProgress){
+ const w=s.h.width,h=s.h.height,pixels=new Uint8Array(w*h),palette=s.palette.map(c=>c.slice()),frames=[];
+ for(let i=0;i<s.h.frameCount;i++){const vp=s.parts[i].find(p=>p.type===2);if(vp){vp.frame=i;extractVideoPart(s,vp,pixels,palette);}const rgba=new Uint8ClampedArray(w*h*4);for(let q=0,k=0;q<pixels.length;q++,k+=4){const c=palette[pixels[q]]||[0,0,0];rgba[k]=Math.round(c[0]*255/63);rgba[k+1]=Math.round(c[1]*255/63);rgba[k+2]=Math.round(c[2]*255/63);rgba[k+3]=255;}frames.push(rgba);if(i%8===0||i===s.h.frameCount-1){onProgress((i+1)/s.h.frameCount*45,`Decoding video ${i+1}/${s.h.frameCount}`);await wait();}}
+ return frames;
+}
+function decodeVMDAudio(s){
+ if(!s.h.sampleRate||!s.h.sliceSize)return null;
+ const stereo=!!(s.h.soundFlags&0x8000),records=[];for(const row of s.parts)for(const p of row)if(p.type===1&&p.length){const bytes=s.b.subarray(p.dataOffset,p.dataOffset+p.length);if(p.flags===2){if(bytes.length<4)continue;records.push(bytes.subarray(4));if(stereo&&p.frame===0&&p.partIndex===s.parts[0].length-1&&s.offsets.length>1){const gapStart=p.dataOffset+p.length,gapEnd=s.offsets[1];if(gapEnd>gapStart)records.push(s.b.subarray(gapStart,gapEnd));}}else if(p.flags===1)records.push(bytes);}
+ if(!records.length)return null;let total=records.reduce((n,a)=>n+a.length,0),joined=new Uint8Array(total),off=0;for(const a of records){joined.set(a,off);off+=a.length;}
+ if(stereo){if(joined.length&1)throw Error('Stereo DPCM stream has an odd byte count.');const stereoBytes=joined.subarray(0,Math.min(joined.length,s.h.frameCount*Math.abs(s.h.sliceSize))),decoded=decodeOldStereoDPCM(stereoBytes),frames=decoded.length/2,rate=s.h.sampleRate,ab=new AudioContext({sampleRate:rate}),buffer=ab.createBuffer(2,frames,rate),l=buffer.getChannelData(0),r=buffer.getChannelData(1);for(let i=0;i<frames;i++){l[i]=decoded[i*2]/32768;r[i]=decoded[i*2+1]/32768;}ab.close();return {buffer,stereo:true,rate};}
+ const rate=s.h.sampleRate,frames=Math.min(joined.length,s.h.frameCount*Math.abs(s.h.sliceSize)),ab=new AudioContext({sampleRate:rate}),buffer=ab.createBuffer(1,frames,rate),ch=buffer.getChannelData(0);for(let i=0;i<frames;i++)ch[i]=(joined[i]-128)/128;ab.close();return {buffer,stereo:false,rate};
+}
+function supportedMP4Type(){if(!window.MediaRecorder)return '';const types=['video/mp4;codecs="avc1.42E01E,mp4a.40.2"','video/mp4'];return types.find(t=>MediaRecorder.isTypeSupported(t))||'';}
+async function exportVMDAsMP4(s,frames,audioInfo,onProgress){
+ const mime=supportedMP4Type();if(!mime)throw Error('This browser does not advertise MP4 recording support. The VMD was decoded, but an MP4 cannot be created here without an MP4 encoder. Try a browser with MediaRecorder MP4 support.');
+ const fps=s.fps>0&&s.fps<60?s.fps:12,frameMs=1000/fps,expectedDuration=frames.length/fps;
+ const canvas=document.createElement('canvas');canvas.width=s.h.width;canvas.height=s.h.height;const ctx=canvas.getContext('2d',{alpha:false});
+ // Request each frame explicitly. A zero-rate canvas track avoids a second,
+ // independent capture timer; deadlines are anchored to one clock so frame
+ // rendering time cannot accumulate into the movie duration.
+ let stream=null,track=null,manualFrames=false;
+ try{stream=canvas.captureStream(0);track=stream.getVideoTracks()[0];manualFrames=!!(track&&typeof track.requestFrame==='function');}catch{}
+ if(!manualFrames){if(stream)stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(fps);track=stream.getVideoTracks()[0];}
+ let audioContext=null,source=null;
+ if(audioInfo){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('This browser cannot create an audio stream for MP4 export.');audioContext=new AC();const dest=audioContext.createMediaStreamDestination();source=audioContext.createBufferSource();source.buffer=audioInfo.buffer;source.connect(dest);for(const t of dest.stream.getAudioTracks())stream.addTrack(t);await audioContext.resume();}
+ const chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.max(1500000,s.h.width*s.h.height*fps*0.18),audioBitsPerSecond:160000});
+ const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onerror=e=>reject(e.error||Error('MP4 recording failed.'));recorder.onstop=()=>resolve();});
+ const sleepUntil=async deadline=>{for(;;){const left=deadline-performance.now();if(left<=0)return;await new Promise(r=>setTimeout(r,Math.max(1,Math.min(25,left))));}};
+ recorder.start(1000);const clockStart=performance.now();if(source)source.start();
+ for(let i=0;i<frames.length;i++){
+  await sleepUntil(clockStart+i*frameMs);
+  const image=new ImageData(frames[i],s.h.width,s.h.height);ctx.putImageData(image,0,0);
+  if(manualFrames)track.requestFrame();
+  onProgress(45+(i+1)/frames.length*50,`Encoding MP4 ${i+1}/${frames.length} · ${((i+1)/fps).toFixed(2)} s`);
+  if(i%24===23)await wait();
+ }
+ // Keep the final frame present for its full frame interval. This makes the
+ // video track duration frameCount/FPS rather than (frameCount-1)/FPS.
+ await sleepUntil(clockStart+expectedDuration*1000);
+ if(source){try{source.stop()}catch{}}
+ recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());if(audioContext)await audioContext.close();
+ const blob=new Blob(chunks,{type:recorder.mimeType||mime});if(!blob.size)throw Error('MP4 encoder returned an empty file.');
+ return blob;
+}
+
+function showVmdFrame(index){
+ if(!loadedVmdFrames||!loadedVmdState)return;
+ const total=loadedVmdFrames.length;index=Math.max(0,Math.min(total-1,index|0));
+ const canvas=$('vmdPreview'),ctx=canvas.getContext('2d');canvas.width=loadedVmdState.h.width;canvas.height=loadedVmdState.h.height;
+ ctx.putImageData(new ImageData(loadedVmdFrames[index],canvas.width,canvas.height),0,0);
+ $('vmdSeek').value=index;$('vmdFrameLabel').textContent=`Frame ${index+1} / ${total}`;
+ const t=index/loadedVmdState.fps;$('vmdTime').textContent=`${t.toFixed(2)} s`;
+}
+function stopVmdPreview(){if(vmdPlayTimer){clearInterval(vmdPlayTimer);vmdPlayTimer=null;}if(vmdAudioSource){try{vmdAudioSource.stop()}catch{}vmdAudioSource.disconnect();vmdAudioSource=null;}$('vmdPlay').textContent='Play';}
+function toggleVmdPreview(){
+ if(vmdPlayTimer){stopVmdPreview();return;}
+ if(!loadedVmdFrames?.length)return;
+ if(Number($('vmdSeek').value)>=loadedVmdFrames.length-1)showVmdFrame(0);
+ $('vmdPlay').textContent='Pause';
+ const startFrame=Number($('vmdSeek').value),startSeconds=startFrame/(loadedVmdState.fps||12);
+ if(loadedVmdAudio?.buffer){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){vmdAudioContext=vmdAudioContext||new AC();vmdAudioContext.resume();vmdAudioSource=vmdAudioContext.createBufferSource();vmdAudioSource.buffer=loadedVmdAudio.buffer;vmdAudioSource.connect(vmdAudioContext.destination);if(startSeconds<loadedVmdAudio.buffer.duration)vmdAudioSource.start(0,startSeconds);}}catch(e){$('extractStatus').textContent='Video preview playing; audio preview unavailable: '+e.message;}}
+ const ms=1000/(loadedVmdState.fps||12);
+ vmdPlayTimer=setInterval(()=>{const n=Number($('vmdSeek').value)+1;if(n>=loadedVmdFrames.length){stopVmdPreview();return;}showVmdFrame(n);},ms);
+}
+function addHeaderItem(container,label,value){
+ const d=document.createElement('div');d.className='header-item';
+ const a=document.createElement('small');a.textContent=label;
+ const b=document.createElement('strong');b.textContent=String(value);
+ d.append(a,b);container.append(d);
+}
+function renderVmdInspection(s,frames){
+ loadedVmdState=s;loadedVmdFrames=frames;stopVmdPreview();
+ $('vmdInspect').classList.remove('hidden');
+ $('vmdSeek').max=Math.max(0,frames.length-1);$('vmdSeek').value=0;
+ for(const id of ['vmdPlay','vmdStepBack','vmdStepForward','vmdSeek'])$(id).disabled=false;
+ const h=s.h,items=[
+ ['File size',`${(s.buffer.byteLength/1048576).toFixed(2)} MB`],['Dimensions',`${h.width} × ${h.height}`],
+ ['Frames',h.frameCount],['Frame rate',`${s.fps.toFixed(3)} FPS`],['Duration',`${(h.frameCount/s.fps).toFixed(2)} s`],
+ ['Header length',`${h.headerLength} bytes`],['Frame table offset',`0x${h.frameInfoOffset.toString(16).toUpperCase()}`],
+ ['Parts per frame',s.parts[0]?.length||0],['Audio sample rate',h.sampleRate||'None'],
+ ['Audio slice size',h.sliceSize||'None'],['Audio slices',h.soundSlices],['Sound flags',`0x${h.soundFlags.toString(16).padStart(4,'0').toUpperCase()}`],
+ ['Origin',`${h.x}, ${h.y}`],['Buffer sizes',`${h.buffer1} / ${h.buffer2}`]
+ ];
+ const box=$('vmdHeaderInfo');box.replaceChildren();for(const [k,v] of items)addHeaderItem(box,k,v);
+ const pal=$('vmdPalette');pal.replaceChildren();
+ s.palette.forEach((c,i)=>{const sw=document.createElement('div');sw.className='palette-swatch';sw.title=`Index ${i}: R ${c[0]} · G ${c[1]} · B ${c[2]}`;sw.style.background=`rgb(${Math.round(c[0]*255/63)},${Math.round(c[1]*255/63)},${Math.round(c[2]*255/63)})`;pal.append(sw);});
+ showVmdFrame(0);
+}
+$('vmdPlay').addEventListener('click',toggleVmdPreview);
+$('vmdStepBack').addEventListener('click',()=>{stopVmdPreview();showVmdFrame(Number($('vmdSeek').value)-1);});
+$('vmdStepForward').addEventListener('click',()=>{stopVmdPreview();showVmdFrame(Number($('vmdSeek').value)+1);});
+$('vmdSeek').addEventListener('input',()=>{stopVmdPreview();showVmdFrame(Number($('vmdSeek').value));});
+$('paletteFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{importedPalette=await readImportedPalette(f);$('paletteFileName').textContent=`Loaded ${f.name} · 256 colors · VGA 6-bit RGB`;$('paletteSource').value='imported';$('subtitlePaletteSource').value='imported';status(`Imported palette ready: ${f.name}. It is selected for both subtitle color matching and final VMD conversion.`);}catch(err){importedPalette=null;$('paletteFileName').textContent='Import failed: '+(err.message||String(err));status(err.message||String(err),'bad');}e.target.value='';});
+$('paletteSource').addEventListener('change',()=>{$('subtitlePaletteSource').value=$('paletteSource').value;const mode=$('paletteSource').value;if(mode==='loaded'&&!loadedVmdState)status('Load and preview a VMD first, then choose its palette.','warn');else if(mode==='imported'&&!importedPalette)status('Import a .PAL or .JSON palette first.','warn');else clearStatus();});
+bindPaletteExport('exportLoadedPal',currentLoadedPalette,'pal',()=>paletteBaseName(loadedVmdState?.name||'loaded_vmd'));
+bindPaletteExport('exportLoadedJson',currentLoadedPalette,'json',()=>paletteBaseName(loadedVmdState?.name||'loaded_vmd'));
+bindPaletteExport('exportLoadedPng',currentLoadedPalette,'png',()=>paletteBaseName(loadedVmdState?.name||'loaded_vmd'));
+bindPaletteExport('exportOutputPal',()=>lastGeneratedPalette,'pal',()=>paletteBaseName(outputFileName));
+bindPaletteExport('exportOutputJson',()=>lastGeneratedPalette,'json',()=>paletteBaseName(outputFileName));
+bindPaletteExport('exportOutputPng',()=>lastGeneratedPalette,'png',()=>paletteBaseName(outputFileName));
+
+async function extractVMDFile(file,asCreated=false){
+ const statusEl=$('extractStatus'),progress=$('extractProgress'),msg=$('extractMessage');$('extractLoaded').disabled=true;$('extractCreated').disabled=true;msg.classList.add('hidden');progress.value=0;
+ try{const s=parseVMDForExtract(await file.arrayBuffer(),file.name);loadedVmdState=null;loadedVmdFrames=null;statusEl.textContent=`${s.h.width}×${s.h.height} · ${s.fps.toFixed(2)} FPS · ${s.h.frameCount} frames`;$('vmdInfo').textContent=`${file.name} · ${s.h.width}×${s.h.height} · ${s.fps.toFixed(2)} FPS`;
+ const frames=(loadedVmdFile===file&&loadedVmdFrames)?loadedVmdFrames:await decodeVMDForExport(s,(v,t)=>{progress.value=v;statusEl.textContent=t;});renderVmdInspection(s,frames);let audio=null;try{audio=decodeVMDAudio(s);}catch(e){throw Error(`Audio decoding failed; no silent export was produced. ${e.message}`);}if(!audio&&s.h.sampleRate&&s.parts.some(row=>row.some(p=>p.type===1&&p.length)))throw Error('Audio records were present but could not be decoded.');
+ const blob=await exportVMDAsMP4(s,frames,audio,(v,t)=>{progress.value=v;statusEl.textContent=t;});const base=file.name.replace(/\.vmd$/i,'').replace(/[^a-z0-9_-]+/gi,'_')||'extracted';const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=base+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);progress.value=100;statusEl.textContent=`MP4 exported · ${frames.length} frames · ${audio?'audio included':'no audio track'} · ${(blob.size/1048576).toFixed(2)} MB`;msg.textContent=`Export complete. ${audio?(audio.stereo?'Stereo DPCM audio decoded.':'Mono PCM audio decoded.'):'The VMD contains no audio.'}`;msg.className='status';msg.classList.remove('hidden');
+ }catch(e){statusEl.textContent='Extraction failed.';msg.textContent=e.message||String(e);msg.className='status bad';msg.classList.remove('hidden');}finally{$('extractLoaded').disabled=!extractorFile;$('extractCreated').disabled=!createdVmdBytes;}
+}
+// Subtitle Studio target VMD: decode the selected VMD, retain its palette/audio,
+// render a temporary MP4 for the existing video conversion pipeline, and use that
+// same decoded target as the subtitle preview source.
+$('subtitleTargetVmd').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const info=$('subtitleTargetInfo');info.textContent=`Loading ${file.name}…`;$('subtitleWorkspace').classList.add('hidden');$('convert').disabled=true;
+ try{
+  const s=parseVMDForExtract(await file.arrayBuffer(),file.name);
+  const frames=await decodeVMDForExport(s,(v,t)=>{info.textContent=`${t} · ${Math.round(v/45*100)}%`;});
+  let audio=null;try{audio=decodeVMDAudio(s);}catch(err){throw Error(`Could not decode the target VMD audio, so it was not silently discarded: ${err.message||err}`);}
+  const mp4=await exportVMDAsMP4(s,frames,audio,(v,t)=>{info.textContent=`Preparing target preview: ${t}`;});
+  loadedVmdFile=file;loadedVmdState=s;loadedVmdFrames=frames;loadedVmdAudio=audio;subtitleTargetActive=true;$('sourcePanel').classList.add('target-vmd-loaded');$('subtitleTargetLoader').classList.add('loaded');$('subtitleTargetLoader').querySelector('label.filebtn').textContent='Change target VMD…';$('subtitleTargetLoader').querySelector('label.filebtn').classList.remove('primary');renderVmdInspection(s,frames);$('subtitleWorkspace').classList.remove('hidden');
+  // Carry the target VMD's audio into the burned-in output by default. Match
+  // the encoder profile to the decoded source stream instead of leaving the
+  // global audio controls at their unrelated defaults.
+  $('audioMode').value=audio?'embedded':'none';
+  if(audio)$('audioChannels').value=audio.stereo?'stereo':'mono';
+  updateAudioMode();
+  $('audioInfo').textContent=audio?`Target VMD audio detected (${audio.stereo?'stereo':'mono'}, ${audio.rate} Hz). It will be carried into the burned-in VMD unless you change Audio source.`:'The target VMD has no decodable audio track; the burned-in output will be silent unless you choose a separate audio file.';
+  $('paletteSource').value='loaded';$('subtitlePaletteSource').value='loaded';
+  const base=file.name.replace(/\.vmd$/i,'')||'target';
+  const previewFile=new File([mp4],base+'.mp4',{type:'video/mp4'});
+  loadSource(previewFile);
+  info.textContent=`Target loaded: ${file.name} · ${s.h.width}×${s.h.height} · ${s.fps.toFixed(2)} FPS · ${audio?'audio retained in preview':'no audio track'} · original palette selected`;
+ }catch(err){info.textContent=`Could not load target VMD: ${err.message||err}`;status(err.message||String(err),'bad');}
+ finally{e.target.value='';}
+});
+$('vmdInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f){extractorFile=f;loadedVmdFile=f;$('vmdInfo').textContent=f.name;$('extractLoaded').disabled=true;$('extractStatus').textContent='Reading VMD for preview…';$('vmdInspect').classList.add('hidden');try{const s=parseVMDForExtract(await f.arrayBuffer(),f.name);loadedVmdState=s;$('extractStatus').textContent=`Decoding preview · ${s.h.frameCount} frames…`;const frames=await decodeVMDForExport(s,(v,t)=>{$('extractProgress').value=v;$('extractStatus').textContent=t;});loadedVmdAudio=null;try{loadedVmdAudio=decodeVMDAudio(s);}catch(e){$('extractStatus').textContent='Video preview decoded; audio preview could not be decoded: '+e.message;}renderVmdInspection(s,frames);$('extractStatus').textContent=`Preview ready · ${s.h.width}×${s.h.height} · ${s.fps.toFixed(2)} FPS · ${loadedVmdAudio?'audio available':'no playable audio'}`; }catch(err){$('extractStatus').textContent='Preview unavailable: '+(err.message||String(err));}finally{$('extractLoaded').disabled=false;}}e.target.value='';});
+$('extractLoaded').addEventListener('click',()=>{if(extractorFile)extractVMDFile(extractorFile,false)});
+$('extractCreated').addEventListener('click',()=>{if(createdVmdBytes){const f=new File([createdVmdBytes],outputFileName,{type:'application/octet-stream'});extractVMDFile(f,true)}});
+
+async function runStressTests(){
+ const button=$('stressTest'),out=$('stressResults'),label=$('stressStatus');button.disabled=true;out.textContent='';let passed=0,failed=0;const reports=[];
+ try{
+  const cases=[{seconds:30,frames:300},{seconds:120,frames:1200},{seconds:300,frames:3000}];
+  for(const test of cases){
+   label.textContent=`Testing ${test.seconds}s SCI32 mono audio…`;
+   const n=test.frames,w=32,h=24,palette=Array.from({length:256},(_,i)=>[i%64,(i*3)%64,(i*7)%64]);
+   const frames=[];
+   for(let f=0;f<n;f++){const frame=new Uint8Array(w*h),bar=f%w;for(let y=0;y<h;y++)for(let x=0;x<w;x++)frame[y*w+x]=(x<=bar?180:((x+y+Math.floor(f/10))%32));frames.push(frame);if(f%300===0)await wait();}
+   const audio=new Uint8Array((n+AUDIO_PREROLL_SLICES)*AUDIO_SAMPLES_PER_FRAME);
+   for(let i=0;i<audio.length;i++){const sec=i/AUDIO_RATE;audio[i]=Math.max(0,Math.min(255,Math.round(128+Math.sin(i*2*Math.PI*440/AUDIO_RATE)*48*(sec<test.seconds?1:0))));}
+   const bytes=assembleVMD(w,h,palette,frames,3,audio,false),check=validateVMD(bytes,w,h,n,3,frames,true,audio,false);
+   if(check.totalVideo!==n||check.totalAudio!==n||check.audioSamplesValidated!==audio.length)throw Error('Frame/audio record count or audio round-trip count mismatch.');
+   reports.push(`PASS  ${test.seconds}s mono · ${n.toLocaleString()} frames · ${(bytes.length/1048576).toFixed(2)} MB · ${check.audioSamplesValidated.toLocaleString()} audio bytes verified`);passed++;out.textContent=reports.join('\n');await wait();
+  }
+ }catch(e){failed++;reports.push(`FAIL  ${e.message||String(e)}`);out.textContent=reports.join('\n');}
+ finally{label.textContent=`${passed} passed · ${failed} failed`;button.disabled=false;}
+}
+$('stressTest').addEventListener('click',runStressTests);
+$('convert').addEventListener('click',convert);$('cancel').addEventListener('click',()=>{cancelled=true;$('stage').textContent='Cancelling…'});
+$('download').addEventListener('click',()=>{if(!outputBlob)return;const url=URL.createObjectURL(outputBlob),a=document.createElement('a');a.href=url;a.download=outputFileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});
+})();
+</script></body></html>
